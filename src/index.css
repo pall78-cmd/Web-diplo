@@ -1,0 +1,432 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light Theme: Kertas Gading & Merah Marun (terinspirasi poster resmi PDI-P) */
+:root {
+  --canvas: #f5f1ea;
+  --surface: #fcfbf8;
+  --surface-elevated: #eee9e0;
+  --surface-inset: #f2ede4;
+  --hairline: #dcd3c6;
+  --hairline-strong: #c4b8a8;
+
+  --ink: #1c1716;
+  --ink-secondary: #3c3230;
+  --ink-muted: #635652;
+
+  --brand: #9e1b24;
+  --brand-hover: #83151d;
+  --brand-ink: #9e1b24;
+  --brand-soft: rgba(158, 27, 36, 0.08);
+  --brand-solid-fg: #fffdf9;
+
+  --accent: #8c671c;
+  --accent-soft: rgba(140, 103, 28, 0.11);
+
+  --positive: #1f6e4a;
+  --positive-ink: #185b3c;
+  --positive-soft: rgba(31, 110, 74, 0.1);
+
+  --info: #1f567d;
+  --info-soft: rgba(31, 86, 125, 0.1);
+
+  --scrim: rgba(24, 19, 18, 0.72);
+  color-scheme: light;
+}
+
+/* Dark Theme (Default): Arang Hangat, Merah Krimson & Kuningan Tua */
+.dark {
+  --canvas: #121010;
+  --surface: #191616;
+  --surface-elevated: #231d1d;
+  --surface-inset: #141111;
+  --hairline: #322929;
+  --hairline-strong: #4a3c3c;
+
+  --ink: #f3ede5;
+  --ink-secondary: #d4cbc1;
+  --ink-muted: #a89c92;
+
+  --brand: #c8333e;
+  --brand-hover: #b22833;
+  --brand-ink: #f48f96;
+  --brand-soft: rgba(200, 51, 62, 0.14);
+  --brand-solid-fg: #fff8f5;
+
+  --accent: #d8b25e;
+  --accent-soft: rgba(216, 178, 94, 0.13);
+
+  --positive: #52b788;
+  --positive-ink: #82d9b0;
+  --positive-soft: rgba(82, 183, 136, 0.13);
+
+  --info: #7fb3dd;
+  --info-soft: rgba(127, 179, 221, 0.14);
+
+  --scrim: rgba(10, 8, 8, 0.86);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-inset: var(--surface-inset);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-solid-fg: var(--brand-solid-fg);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-positive: var(--positive);
+  --color-positive-ink: var(--positive-ink);
+  --color-positive-soft: var(--positive-soft);
+
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  background-color: var(--canvas);
+  color: var(--ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  min-height: 100vh;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.panel-card {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.img-zoom {
+  cursor: zoom-in;
+}
+
+details summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .chev {
+  transform: rotate(90deg);
+}
+
+dialog::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-enter {
+  animation: panelFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Remove 300ms tap delay on mobile browsers (iOS/Android) */
+button,
+a,
+summary,
+input,
+select {
+  touch-action: manipulation;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@keyframes cinemaShaft {
+  0% {
+    opacity: 0;
+    transform: scaleY(0) scaleX(0.35);
+  }
+  18% {
+    opacity: 1;
+    transform: scaleY(1) scaleX(1);
+  }
+  58% {
+    opacity: 0.72;
+    transform: scaleY(1) scaleX(2.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.1) scaleX(8);
+  }
+}
+
+@keyframes cinemaRibbon {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleY(0.15) scaleX(0.6);
+  }
+  20% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scaleY(1) scaleX(1);
+  }
+  55% {
+    opacity: 0.85;
+    transform: translate3d(calc(var(--ribbon-x, 0) * 18px), 0, 0) scaleY(1.06) scaleX(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--ribbon-x, 0) * 58vw), 0, 0) scaleY(1.25) scaleX(4.2);
+  }
+}
+
+@keyframes cinemaFlare {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.05) scaleY(0.4);
+  }
+  22% {
+    opacity: 1;
+    transform: scaleX(1.05) scaleY(1.2);
+  }
+  55% {
+    opacity: 0.45;
+    transform: scaleX(1.3) scaleY(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.6) scaleY(0.2);
+  }
+}
+
+@keyframes cinemaEmblem {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+    filter: brightness(0.45) drop-shadow(0 0 0 rgba(200, 30, 42, 0));
+  }
+  18% {
+    opacity: 1;
+    transform: scale(0.96);
+    filter: brightness(1.05) drop-shadow(0 0 28px rgba(200, 30, 42, 0.72));
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: brightness(1.16) drop-shadow(0 0 58px rgba(224, 52, 66, 0.95));
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: brightness(1.08) drop-shadow(0 0 42px rgba(216, 178, 94, 0.65));
+  }
+  84% {
+    opacity: 0.92;
+    transform: scale(1.42);
+    filter: brightness(1.28) drop-shadow(0 0 90px rgba(200, 30, 42, 0.95));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.45);
+    filter: brightness(1.5) drop-shadow(0 0 120px rgba(200, 30, 42, 0));
+  }
+}
+
+@keyframes cinemaRing {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  26% {
+    opacity: 0.95;
+    transform: scale(1.02);
+  }
+  68% {
+    opacity: 0.6;
+    transform: scale(1.38);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes cinemaHalo {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  28% {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
+  64% {
+    opacity: 0.7;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes cinemaWordmark {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    letter-spacing: 0.34em;
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    letter-spacing: 0.22em;
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    letter-spacing: 0.24em;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(1.08);
+    letter-spacing: 0.3em;
+  }
+}
+
+@keyframes cinemaFadeBackdrop {
+  0%,
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cinema-stage {
+  animation: cinemaFadeBackdrop 3150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cinema-shaft {
+  animation: cinemaShaft 2300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cinema-ribbon {
+  animation: cinemaRibbon 1850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--ribbon-delay, 460ms);
+  opacity: 0;
+}
+
+.cinema-flare {
+  animation: cinemaFlare 1350ms cubic-bezier(0.16, 1, 0.3, 1) 460ms forwards;
+  opacity: 0;
+}
+
+.cinema-emblem {
+  animation: cinemaEmblem 3050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cinema-ring {
+  animation: cinemaRing 2150ms cubic-bezier(0.16, 1, 0.3, 1) 450ms forwards;
+  opacity: 0;
+}
+
+.cinema-halo {
+  animation: cinemaHalo 2800ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
+  opacity: 0;
+}
+
+.cinema-wordmark {
+  animation: cinemaWordmark 2350ms cubic-bezier(0.16, 1, 0.3, 1) 500ms forwards;
+  opacity: 0;
+}
+
+@keyframes cinemaReducedFade {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-stage {
+    animation: cinemaReducedFade 650ms ease forwards;
+  }
+  .cinema-shaft,
+  .cinema-ribbon,
+  .cinema-flare,
+  .cinema-ring {
+    display: none;
+  }
+  .cinema-emblem,
+  .cinema-halo,
+  .cinema-wordmark {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+

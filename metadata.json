@@ -1,0 +1,6 @@
+{
+  "name": "Panduan Komunitas Diplomacia Indonesia",
+  "description": "Panduan lengkap komunitas Diplomacia Indonesia: langkah hari pertama, ekonomi & kerja Karachi, visa & peta, taktik perang 3 hit, health index, dan akademi militer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
