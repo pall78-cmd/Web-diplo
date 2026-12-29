@@ -56,6 +56,63 @@ const MOBILE_NAV_META: Record<
   akademi: { short: 'Akademi', Icon: GraduationCap },
 };
 
+function ResetCountdown() {
+  const [countdown, setCountdown] = useState(() => getNextResetCountdown().formatted);
+
+  useEffect(() => {
+    const tick = () => setCountdown(getNextResetCountdown().formatted);
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <span
+      id="resetCountdown"
+      className="font-semibold text-brand-ink font-mono tabular-nums"
+    >
+      {countdown}
+    </span>
+  );
+}
+
+function ReadingProgressBar({ activeTab }: { activeTab: TabId }) {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(
+        docHeight <= 0 ? 0 : Math.min(1, Math.max(0, scrollTop / docHeight))
+      );
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [activeTab]);
+
+  return (
+    <div className="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
+      <div
+        id="readingProgressBar"
+        className="h-full w-full bg-accent origin-left transition-transform duration-75"
+        style={{ transform: `scaleX(${progress})` }}
+      />
+    </div>
+  );
+}
+
 function loadInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
   try {
@@ -74,10 +131,8 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchDismissed, setSearchDismissed] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadSavedChecklist());
-  const [countdown, setCountdown] = useState(() => getNextResetCountdown().formatted);
   const [copyFeedback, setCopyFeedback] = useState<'idle' | 'copied' | 'error'>('idle');
   const [lightboxAsset, setLightboxAsset] = useState<GuideImageAsset | null>(null);
-  const [readProgress, setReadProgress] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleLoadingDone = useCallback(() => {
@@ -105,31 +160,6 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    let rafId = 0;
-    const updateProgress = () => {
-      rafId = 0;
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setReadProgress(0);
-        return;
-      }
-      setReadProgress(Math.min(1, Math.max(0, scrollTop / docHeight)));
-    };
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
-    };
-    updateProgress();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [activeTab]);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
@@ -147,13 +177,6 @@ export default function App() {
   useEffect(() => {
     saveChecklist(completedIds);
   }, [completedIds]);
-
-  useEffect(() => {
-    const tick = () => setCountdown(getNextResetCountdown().formatted);
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     if (copyFeedback === 'idle') return;
@@ -300,13 +323,7 @@ export default function App() {
         </div>
 
         {/* Reading Progress Hairline */}
-        <div className="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
-          <div
-            id="readingProgressBar"
-            className="h-full w-full bg-accent origin-left transition-transform duration-75"
-            style={{ transform: `scaleX(${readProgress})` }}
-          />
-        </div>
+        <ReadingProgressBar activeTab={activeTab} />
       </header>
 
       {/* Operational Utility Strip + Theme Switch */}
@@ -325,12 +342,7 @@ export default function App() {
             </div>
             <div>
               <span className="text-ink-muted block">Reset Kuota (07:00 WIB)</span>
-              <span
-                id="resetCountdown"
-                className="font-semibold text-brand-ink font-mono tabular-nums"
-              >
-                {countdown}
-              </span>
+              <ResetCountdown />
             </div>
             <div>
               <span className="text-ink-muted block">Kurs Pil Kesehatan</span>

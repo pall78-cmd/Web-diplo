@@ -9,6 +9,7 @@ interface ZoomableFigureProps {
   showCaption?: boolean;
   className?: string;
   fit?: 'cover' | 'contain';
+  loading?: 'eager' | 'lazy';
 }
 
 export function ZoomableFigure({
@@ -18,6 +19,7 @@ export function ZoomableFigure({
   showCaption = true,
   className = '',
   fit = 'cover',
+  loading = 'lazy',
 }: ZoomableFigureProps) {
   const [failed, setFailed] = useState(false);
 
@@ -34,6 +36,8 @@ export function ZoomableFigure({
             src={asset.src}
             alt={asset.alt}
             referrerPolicy="no-referrer"
+            loading={loading}
+            decoding="async"
             onError={() => setFailed(true)}
             className={`h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
               fit === 'contain' ? 'object-contain' : 'object-cover'

@@ -130,6 +130,7 @@ export function DayOneTab({
           <ZoomableFigure
             asset={GUIDE_IMAGES.heroDesk}
             onZoom={onZoomImage}
+            loading="eager"
             aspectClass="h-56 md:h-full md:min-h-[260px]"
             showCaption={false}
             className="h-full"
