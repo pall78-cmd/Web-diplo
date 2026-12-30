@@ -217,6 +217,29 @@ export function playPdipIntroStinger(options?: {
       osc.stop(beat2Start + 2.15);
     });
 
+    // === FIRE BED (t = 0.02s -> 2.75s): Subtle rising ember flame roar ===
+    const fireBed = ctx.createBufferSource();
+    fireBed.buffer = noiseBuf;
+    fireBed.loop = true;
+    const fireFilter = ctx.createBiquadFilter();
+    fireFilter.type = 'lowpass';
+    fireFilter.frequency.setValueAtTime(190, now);
+    fireFilter.frequency.exponentialRampToValueAtTime(520, now + 0.55);
+    fireFilter.frequency.exponentialRampToValueAtTime(340, now + 1.6);
+    fireFilter.frequency.exponentialRampToValueAtTime(140, now + 2.7);
+    fireFilter.Q.setValueAtTime(2.2, now);
+    const fireGain = ctx.createGain();
+    fireGain.gain.setValueAtTime(0.0001, now);
+    fireGain.gain.linearRampToValueAtTime(0.14, now + 0.35);
+    fireGain.gain.exponentialRampToValueAtTime(0.08, now + 1.65);
+    fireGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.75);
+    fireBed.connect(fireFilter);
+    fireFilter.connect(fireGain);
+    fireGain.connect(master);
+    fireGain.connect(reverb);
+    fireBed.start(now);
+    fireBed.stop(now + 2.8);
+
     // === PHASE 3 (t = 1.55s): Spectral ribbon zoom whoosh ===
     const whooshStart = now + 1.48;
     const whoosh = ctx.createBufferSource();
@@ -229,7 +252,7 @@ export function playPdipIntroStinger(options?: {
     whooshFilter.Q.setValueAtTime(1.1, whooshStart);
     const whooshGain = ctx.createGain();
     whooshGain.gain.setValueAtTime(0.0001, whooshStart);
-    whooshGain.gain.linearRampToValueAtTime(0.18, whooshStart + 0.35);
+    whooshGain.gain.linearRampToValueAtTime(0.2, whooshStart + 0.35);
     whooshGain.gain.exponentialRampToValueAtTime(0.0001, whooshStart + 1.2);
     whoosh.connect(whooshFilter);
     whooshFilter.connect(whooshGain);
@@ -238,7 +261,7 @@ export function playPdipIntroStinger(options?: {
     whoosh.start(whooshStart);
     whoosh.stop(whooshStart + 1.25);
 
-    autoCloseTimer = window.setTimeout(stop, 2950);
+    autoCloseTimer = window.setTimeout(stop, 3250);
     return { status: 'playing', stop };
   } catch {
     stop();

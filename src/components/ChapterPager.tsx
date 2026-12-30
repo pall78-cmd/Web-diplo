@@ -16,23 +16,23 @@ export function ChapterPager({ activeTab, onNavigateTab }: ChapterPagerProps) {
   return (
     <nav
       aria-label="Navigasi antar bab panduan"
-      className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"
+      className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-hairline-strong pt-6 mt-10"
     >
       {prev ? (
         <button
           type="button"
           onClick={() => onNavigateTab(prev.id)}
-          className="panel-card group px-4 py-3.5 text-left flex items-center gap-3 hover:border-brand/50 transition-colors"
+          className="group py-2 text-left flex items-center gap-3 transition-colors"
         >
           <ArrowLeft
             className="h-4 w-4 shrink-0 text-ink-muted group-hover:text-brand-ink transition-transform group-hover:-translate-x-0.5"
             aria-hidden="true"
           />
           <span className="min-w-0">
-            <span className="block text-[11px] font-mono text-ink-muted tabular-nums">
+            <span className="block text-xs text-ink-muted">
               Bab {prev.index} sebelumnya
             </span>
-            <span className="block text-sm font-semibold text-ink group-hover:text-brand-ink truncate">
+            <span className="block font-serif text-lg font-semibold text-ink group-hover:text-brand-ink truncate">
               {prev.label}
             </span>
           </span>
@@ -45,13 +45,13 @@ export function ChapterPager({ activeTab, onNavigateTab }: ChapterPagerProps) {
         <button
           type="button"
           onClick={() => onNavigateTab(next.id)}
-          className="panel-card group px-4 py-3.5 text-right flex items-center justify-end gap-3 hover:border-brand/50 transition-colors"
+          className="group py-2 text-right flex items-center justify-end gap-3 transition-colors"
         >
           <span className="min-w-0">
-            <span className="block text-[11px] font-mono text-ink-muted tabular-nums">
+            <span className="block text-xs text-ink-muted">
               Bab {next.index} berikutnya
             </span>
-            <span className="block text-sm font-semibold text-ink group-hover:text-brand-ink truncate">
+            <span className="block font-serif text-lg font-semibold text-ink group-hover:text-brand-ink truncate">
               {next.label}
             </span>
           </span>

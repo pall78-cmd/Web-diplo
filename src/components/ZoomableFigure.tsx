@@ -29,7 +29,7 @@ export function ZoomableFigure({
         type="button"
         onClick={() => onZoom(asset)}
         aria-label={`Perbesar gambar: ${asset.caption}`}
-        className={`group relative block w-full overflow-hidden bg-surface-inset img-zoom text-left ${aspectClass}`}
+        className={`group relative block w-full overflow-hidden rounded border border-hairline bg-surface-inset img-zoom text-left ${aspectClass}`}
       >
         {!failed ? (
           <img

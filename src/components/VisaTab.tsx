@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, ExternalLink, MapPin } from 'lucide-react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
 import {
   KARACHI_IN_GAME_SNAPSHOT,
   PDIP_STATES,
@@ -63,142 +63,118 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
       : VISA_REGIONS.filter((region) => region.role === roleFilter);
 
   return (
-    <div className="space-y-6 panel-enter">
-      {/* Map Hero */}
-      <article className="panel-card overflow-hidden">
-        <ZoomableFigure
-          asset={GUIDE_IMAGES.corridorMap}
-          onZoom={onZoomImage}
-          aspectClass="aspect-[21/9] md:max-h-[280px]"
-          showCaption={false}
-        />
-        <div className="p-6 sm:p-7">
-          <p className="text-xs font-medium text-brand-ink mb-2">
-            03 · Visa &amp; Peta
+    <div className="space-y-10 panel-enter">
+      {/* Split Editorial Header */}
+      <header className="grid md:grid-cols-12 gap-6 lg:gap-10 items-center pb-8 border-b border-hairline">
+        <div className="md:col-span-7">
+          <p className="text-xs font-medium text-brand-ink">
+            Bab 03 · Visa &amp; Peta
           </p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight text-balance">
+          <h1 className="mt-2 font-serif text-[28px] sm:text-[34px] font-semibold text-ink leading-[1.2] tracking-[-0.01em] text-balance">
             Navigasi Wilayah &amp; Izin Kerja Basis Karachi
           </h1>
-          <p className="mt-3 text-sm sm:text-[15px] text-ink-secondary leading-relaxed max-w-prose">
-            <strong className="text-brand-ink">Visa diajukan ke Negara, bukan ke Provinsi.</strong>{' '}
-            PDI-P memiliki 4 state resmi: <strong className="text-ink">Mindanao, Shanghai, Karachi, dan Ulan Batur</strong>.
-            Semua nama Negara di Diplomacia dibuat oleh player (contoh: <em>Shanghai Socialist People</em>),
-            sedangkan nama <strong>Provinsi/Wilayah</strong> sesuai lokasi dunia nyata.
-          </p>
-          <p className="mt-2 text-xs font-serif italic text-ink-muted">
-            {GUIDE_IMAGES.corridorMap.caption}
+          <p className="mt-3 text-[15px] text-ink-secondary leading-[1.7] max-w-[52ch]">
+            <strong className="font-semibold text-ink">Visa diajukan ke Negara, bukan ke Provinsi.</strong>{' '}
+            PDI-P mengelola 4 state resmi: Karachi, Mindanao, Shanghai, dan Ulan Batur. Nama Negara
+            dibuat oleh pemain, sedangkan nama Provinsi mengikuti lokasi dunia nyata.
           </p>
         </div>
-      </article>
+        <div className="md:col-span-5">
+          <ZoomableFigure
+            asset={GUIDE_IMAGES.corridorMap}
+            onZoom={onZoomImage}
+            loading="eager"
+            aspectClass="aspect-[16/10]"
+          />
+        </div>
+      </header>
 
-      {/* Official 4 PDI-P States Directory */}
-      <section aria-labelledby="pdip-states-heading" className="panel-card p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-hairline">
-          <div>
-            <p className="text-xs font-medium text-brand-ink">
-              Wilayah Resmi Partai
-            </p>
-            <h2 id="pdip-states-heading" className="font-serif text-xl font-bold text-ink mt-0.5">
-              4 State Milik PDI-P
-            </h2>
-          </div>
+      {/* Official 4 PDI-P States Directory — Clean Open Hairline Index */}
+      <section id="pdipStatesSection" aria-labelledby="pdip-states-heading" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline-strong pb-3">
+          <h2 id="pdip-states-heading" className="font-serif text-xl sm:text-[22px] font-semibold leading-[1.3] text-ink">
+            4 State Milik PDI-P
+          </h2>
           <p className="text-xs text-ink-muted">
             Tautan langsung menuju halaman wilayah di Diplomacia
           </p>
         </div>
 
-        <div className="mt-5 grid sm:grid-cols-2 gap-4">
+        <ul className="divide-y divide-hairline border-b border-hairline">
           {PDIP_STATES.map((state) => (
-            <article
+            <li
               key={state.id}
-              className={`flex flex-col justify-between gap-4 rounded-lg border p-4 sm:p-5 transition-colors ${
-                state.isPrimaryBase
-                  ? 'border-brand/50 bg-brand-soft'
-                  : 'border-hairline bg-surface-inset hover:border-hairline-strong'
-              }`}
+              className="py-5 grid md:grid-cols-12 gap-4 items-center"
             >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <MapPin
-                      className={`h-4 w-4 shrink-0 ${
-                        state.isPrimaryBase ? 'text-brand-ink' : 'text-accent'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <h3 className="font-serif text-lg font-bold text-ink truncate">
-                      {state.name}
-                    </h3>
-                  </div>
+              <div className="md:col-span-7 min-w-0 space-y-1">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <h3 className="font-sans text-base font-semibold text-ink">
+                    {state.name}
+                  </h3>
                   <span
-                    className={`text-[11px] font-medium whitespace-nowrap shrink-0 ${
-                      state.isPrimaryBase ? 'text-brand-ink' : 'text-ink-muted'
+                    className={`text-xs font-medium ${
+                      state.isPrimaryBase ? 'text-brand-ink' : 'text-accent'
                     }`}
                   >
                     {state.roleLabel}
                   </span>
                 </div>
-                <p className="mt-2 text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                <p className="text-sm text-ink-secondary leading-relaxed max-w-prose">
                   {state.note}
+                </p>
+                <p className="font-mono text-xs text-ink-muted truncate pt-0.5">
+                  {state.slug}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2.5">
-                <span className="font-mono text-[11px] text-ink-muted truncate min-w-0">
-                  {state.slug}
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleCopyStateUrl(state.id, state.url)}
-                    aria-label={`Salin tautan ${state.name}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-hairline-strong hover:text-ink transition-colors whitespace-nowrap min-h-[36px] sm:min-h-0"
-                  >
-                    {copiedStateId === state.id ? (
-                      <>
-                        <Check className="h-3 w-3 text-positive-ink" aria-hidden="true" />
-                        <span className="text-positive-ink">Disalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
-                        Salin URL
-                      </>
-                    )}
-                  </button>
-                  <a
-                    href={state.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap min-h-[36px] sm:min-h-0 ${
-                      state.isPrimaryBase
-                        ? 'bg-brand text-brand-solid-fg hover:bg-brand-hover'
-                        : 'border border-hairline-strong bg-surface text-ink hover:border-brand hover:text-brand-ink'
-                    }`}
-                  >
-                    Buka Wilayah
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                </div>
+              <div className="md:col-span-5 flex flex-wrap md:justify-end items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleCopyStateUrl(state.id, state.url)}
+                  aria-label={`Salin tautan ${state.name}`}
+                  className="inline-flex items-center gap-1.5 rounded border border-hairline-strong px-3 py-2 text-xs font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap min-h-[38px]"
+                >
+                  {copiedStateId === state.id ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-positive-ink" aria-hidden="true" />
+                      <span className="text-positive-ink">Disalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      Salin URL
+                    </>
+                  )}
+                </button>
+                <a
+                  href={state.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 rounded px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[38px] ${
+                    state.isPrimaryBase
+                      ? 'bg-brand text-brand-solid-fg hover:bg-brand-hover'
+                      : 'border border-hairline-strong text-ink hover:border-brand hover:text-brand-ink'
+                  }`}
+                >
+                  Buka Wilayah
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* In-Game Visual Guide: Menemukan Provinsi Karachi */}
-      <section aria-labelledby="karachi-visual-heading" className="panel-card p-5 sm:p-6 space-y-5">
-        <div className="pb-4 border-b border-hairline">
-          <p className="text-xs font-medium text-brand-ink">
-            Panduan Layar Game
-          </p>
-          <h2 id="karachi-visual-heading" className="font-serif text-xl font-bold text-ink mt-0.5">
+      {/* Authentic In-Game Visual Guide: Menemukan Provinsi Karachi */}
+      <section aria-labelledby="karachi-visual-heading" className="space-y-6">
+        <div className="space-y-1">
+          <h2 id="karachi-visual-heading" className="font-serif text-xl sm:text-[22px] font-semibold leading-[1.3] text-ink">
             Cara Menemukan Provinsi Karachi
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed max-w-prose">
-            Saat mencari basis Karachi, buka daftar <strong className="text-ink-secondary">Wilayah</strong> pada
-            negara <strong className="text-accent">{KARACHI_IN_GAME_SNAPSHOT.nation}</strong>. Klik gambar
-            untuk melihat lebih jelas.
+          <p className="text-sm text-ink-secondary leading-[1.65] max-w-[60ch]">
+            Buka daftar Wilayah pada negara{' '}
+            <strong className="font-semibold text-ink">{KARACHI_IN_GAME_SNAPSHOT.nation}</strong>.
+            Klik gambar untuk memperbesar.
           </p>
         </div>
 
@@ -207,62 +183,53 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
             asset={GUIDE_IMAGES.karachiListGuide}
             onZoom={onZoomImage}
             fit="contain"
-            aspectClass="aspect-[3/4] max-h-[420px] rounded-md border border-hairline"
+            aspectClass="aspect-[3/4] max-h-[420px] border border-hairline bg-surface-inset"
           />
           <ZoomableFigure
             asset={GUIDE_IMAGES.karachiProvinceGuide}
             onZoom={onZoomImage}
             fit="contain"
-            aspectClass="aspect-[3/4] max-h-[420px] rounded-md border border-hairline"
+            aspectClass="aspect-[3/4] max-h-[420px] border border-hairline bg-surface-inset"
           />
         </div>
 
-        <div className="rounded-lg border border-hairline bg-surface-inset p-4 sm:p-5 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-2.5 text-xs sm:text-sm">
-            <span className="font-semibold text-ink">
-              Snapshot Provinsi Karachi
-            </span>
-            <span className="text-ink-muted">
-              {KARACHI_IN_GAME_SNAPSHOT.nation} · Gubernur {KARACHI_IN_GAME_SNAPSHOT.governor}
-            </span>
+        <dl className="border-y border-hairline py-4 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-xs">
+          <div>
+            <dt className="text-ink-muted">Gubernur / Negara</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-ink">
+              {KARACHI_IN_GAME_SNAPSHOT.governor}
+            </dd>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div>
-              <span className="text-ink-muted block">Komunitas Aktif</span>
-              <span className="font-mono text-sm font-semibold text-ink tabular-nums">
-                {KARACHI_IN_GAME_SNAPSHOT.players} Pemain · {KARACHI_IN_GAME_SNAPSHOT.factories} Pabrik
-              </span>
-            </div>
-            {KARACHI_IN_GAME_SNAPSHOT.infrastructure.slice(0, 3).map((item) => (
-              <div key={item.label}>
-                <span className="text-ink-muted block">{item.label}</span>
-                <span className="font-mono text-sm font-semibold text-ink tabular-nums">
-                  {item.value}
-                </span>
-              </div>
-            ))}
+          <div>
+            <dt className="text-ink-muted">Komunitas Aktif</dt>
+            <dd className="mt-0.5 font-mono text-sm font-semibold text-ink tabular-nums">
+              {KARACHI_IN_GAME_SNAPSHOT.players} / {KARACHI_IN_GAME_SNAPSHOT.factories} Pabrik
+            </dd>
           </div>
-          <div className="pt-2 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-ink-secondary">
-              Indeks <strong className="text-positive-ink">Kesehatan 8/10</strong> · Partai terdaftar:{' '}
-              <span className="font-mono text-ink tabular-nums">{KARACHI_IN_GAME_SNAPSHOT.parties}</span>
-            </span>
-            <span className="text-ink-muted">
-              Angka berdasarkan tangkapan layar saat panduan dibuat
-            </span>
+          <div>
+            <dt className="text-ink-muted">Indeks Kesehatan</dt>
+            <dd className="mt-0.5 font-mono text-sm font-semibold text-positive-ink tabular-nums">
+              8/10
+            </dd>
           </div>
-        </div>
+          <div>
+            <dt className="text-ink-muted">Partai Terdaftar</dt>
+            <dd className="mt-0.5 font-mono text-sm font-semibold text-ink tabular-nums">
+              {KARACHI_IN_GAME_SNAPSHOT.parties} Partai
+            </dd>
+          </div>
+        </dl>
       </section>
 
       {/* Filterable Region Directory */}
-      <section aria-labelledby="region-dir-heading" className="panel-card p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-hairline">
-          <h2 id="region-dir-heading" className="font-serif text-xl font-bold text-ink">
+      <section aria-labelledby="region-dir-heading" className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline-strong pb-3">
+          <h2 id="region-dir-heading" className="font-serif text-xl sm:text-[22px] font-semibold leading-[1.3] text-ink">
             Fungsi Wilayah Strategis
           </h2>
 
           <div
-            className="flex items-center gap-1 rounded-lg bg-surface-elevated p-1 border border-hairline overflow-x-auto no-scrollbar"
+            className="flex items-center gap-1 border border-hairline rounded p-1 overflow-x-auto no-scrollbar self-start sm:self-auto max-w-full"
             role="group"
             aria-label="Filter peran wilayah"
           >
@@ -274,7 +241,7 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setRoleFilter(opt.value)}
-                  className={`min-h-[38px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[36px] sm:min-h-0 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-brand text-brand-solid-fg'
                       : 'text-ink-muted hover:text-ink'
@@ -291,12 +258,12 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
           {visibleRegions.map((region) => (
             <article key={region.id} className="py-5 grid md:grid-cols-12 gap-4">
               <div className="md:col-span-4">
-                <p className="text-xs text-brand-ink font-medium">{region.roleLabel}</p>
-                <h3 className="mt-1 font-serif text-lg font-bold text-ink">
+                <p className="text-xs font-medium text-brand-ink">{region.roleLabel}</p>
+                <h3 className="mt-0.5 font-sans text-[15px] font-semibold leading-snug text-ink">
                   {region.name}
                 </h3>
               </div>
-              <dl className="md:col-span-8 space-y-2 text-xs sm:text-sm">
+              <dl className="md:col-span-8 space-y-1.5 text-sm leading-[1.6]">
                 <div>
                   <dt className="text-ink-muted inline">Status Visa: </dt>
                   <dd className="text-ink inline">{region.visaStatus}</dd>
@@ -309,7 +276,7 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
                   <dt className="text-ink-muted inline">Cocok Untuk: </dt>
                   <dd className="text-ink-secondary inline">{region.recommendedFor}</dd>
                 </div>
-                <p className="pt-1 text-ink-muted leading-relaxed max-w-prose">{region.notes}</p>
+                <p className="pt-1 text-ink-secondary leading-[1.65] max-w-[60ch]">{region.notes}</p>
               </dl>
             </article>
           ))}
@@ -317,19 +284,19 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
       </section>
 
       {/* Relocation Steps */}
-      <section aria-labelledby="reloc-steps-heading" className="panel-card p-5 sm:p-6">
-        <h2 id="reloc-steps-heading" className="font-serif text-xl font-bold text-ink pb-4 border-b border-hairline">
+      <section aria-labelledby="reloc-steps-heading" className="border-t border-hairline-strong pt-8 space-y-5">
+        <h2 id="reloc-steps-heading" className="font-serif text-xl sm:text-[22px] font-semibold leading-[1.3] text-ink">
           Urutan Aman Sebelum Berpindah Lokasi
         </h2>
-        <ol className="grid sm:grid-cols-2 gap-x-8 gap-y-5 pt-4">
+        <ol className="grid sm:grid-cols-2 gap-x-10 gap-y-5">
           {RELOCATION_STEPS.map((item) => (
-            <li key={item.step} className="flex items-start gap-3">
+            <li key={item.step} className="flex items-start gap-3.5 border-b border-hairline pb-4">
               <span className="font-mono text-sm font-semibold text-brand-ink shrink-0 w-6 tabular-nums">
                 0{item.step}
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
-                <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed">
+                <h3 className="font-sans text-[15px] font-semibold leading-snug text-ink">{item.title}</h3>
+                <p className="mt-1 text-sm text-ink-secondary leading-[1.65]">
                   {item.detail}
                 </p>
               </div>
@@ -337,7 +304,7 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
           ))}
         </ol>
 
-        <div className="mt-6 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+        <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
           <span>Sudah berada di lokasi? Pelajari disiplin order perang dan taktik 3 hit.</span>
           <button
             type="button"

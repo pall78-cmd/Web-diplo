@@ -1,9 +1,7 @@
 import {
   DAY_ONE_CHECKLIST,
   PDIP_STATES,
-  SEARCHABLE_ENTRIES,
   WHATSAPP_GROUP_URL,
-  type SearchableEntry,
 } from '../data/guideData';
 
 export const CHECKLIST_STORAGE_KEY = 'diplomacia_id_day1_checklist_v1';
@@ -60,46 +58,6 @@ export function getNextResetCountdown(nowMs: number = Date.now()): ResetCountdow
     formatted: `${hours}:${minutes}:${seconds}`,
     totalSeconds,
   };
-}
-
-export function searchGuideEntries(
-  query: string,
-  entries: SearchableEntry[] = SEARCHABLE_ENTRIES
-): SearchableEntry[] {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return [];
-
-  const tokens = normalized.split(/\s+/).filter(Boolean);
-
-  return entries
-    .map((entry) => {
-      const titleLower = entry.title.toLowerCase();
-      const snippetLower = entry.snippet.toLowerCase();
-      const tabLower = entry.tabLabel.toLowerCase();
-      const keywordsText = entry.keywords.join(' ').toLowerCase();
-
-      let score = 0;
-      for (const token of tokens) {
-        const matched =
-          titleLower.includes(token) ||
-          snippetLower.includes(token) ||
-          tabLower.includes(token) ||
-          keywordsText.includes(token);
-        if (!matched) {
-          return { entry, score: 0 };
-        }
-        if (titleLower.includes(token)) score += 6;
-        if (keywordsText.includes(token)) score += 3;
-        if (snippetLower.includes(token)) score += 2;
-        if (tabLower.includes(token)) score += 1;
-      }
-
-      if (titleLower.includes(normalized)) score += 5;
-      return { entry, score };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((item) => item.entry);
 }
 
 export interface EconomyEstimateInput {
@@ -251,6 +209,26 @@ export function saveChecklist(completedIds: string[]): void {
     window.localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(completedIds));
   } catch {
     // Ignore storage quota errors in restricted browsers
+  }
+}
+
+export const TOUR_STORAGE_KEY = 'diplomacia_id_tour_seen_v2';
+
+export function hasSeenTour(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(TOUR_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markTourSeen(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage errors in restricted browsers
   }
 }
 

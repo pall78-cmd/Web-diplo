@@ -2,13 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   getNextResetCountdown,
-  searchGuideEntries,
   calculateEconomyEstimate,
   calculateBattlePlan,
   calculateAcademyUpgrade,
   formatWhatsAppSummary,
+  TOUR_STORAGE_KEY,
 } from './guideLogic';
-import { ACADEMY_BUILDING_SPECS } from '../data/guideData';
+import {
+  ACADEMY_BUILDING_SPECS,
+  CHAPTER_FEATURE_MAP,
+  MEMBER_REGISTRATION_FORM_URL,
+  SITE_WIDE_FEATURES,
+  TABS,
+  TOUR_STEPS,
+} from '../data/guideData';
 
 test('getNextResetCountdown targets 07:00 WIB (00:00 UTC) same day when before 07:00 WIB', () => {
   // 2026-12-29 05:30:00 WIB === 2026-12-28 22:30:00 UTC
@@ -34,26 +41,21 @@ test('getNextResetCountdown rolls over to next day after 07:00 WIB', () => {
   assert.equal(after.formatted, '20:44:15');
 });
 
-test('searchGuideEntries finds relevant entries case-insensitively and returns empty for blank query', () => {
-  assert.deepEqual(searchGuideEntries('   '), []);
-  const karachiResults = searchGuideEntries('KARACHI');
-  assert.ok(karachiResults.length >= 2);
-  assert.ok(karachiResults.some((item) => item.tab === 'ekonomi'));
-
-  const multiToken = searchGuideEntries('3 hit');
-  assert.ok(multiToken.length >= 1);
-  assert.ok(multiToken.some((item) => item.tab === 'perang' || item.tab === 'akademi'));
-
-  for (const stateQuery of ['mindanao', 'shanghai', 'ulan batur']) {
-    const stateResults = searchGuideEntries(stateQuery);
-    assert.ok(
-      stateResults.some((item) => item.tab === 'visa'),
-      `Expected search for ${stateQuery} to return a Visa & Peta entry`
-    );
+test('CHAPTER_FEATURE_MAP and SITE_WIDE_FEATURES describe every website chapter and tool clearly', () => {
+  for (const tab of TABS) {
+    const info = CHAPTER_FEATURE_MAP[tab.id];
+    assert.ok(info, `Missing feature summary for ${tab.id}`);
+    assert.ok(info.description.length > 10);
+    assert.ok(info.tools.length >= 3, `Expected at least 3 explicit tools listed for ${tab.id}`);
   }
-
-  const leaderResults = searchGuideEntries('state leader');
-  assert.ok(leaderResults.some((item) => item.id === 'pdip-profile' && item.snippet.includes('Ulan Batur')));
+  assert.ok(SITE_WIDE_FEATURES.length >= 5);
+  assert.ok(
+    SITE_WIDE_FEATURES.every((item) => item.label.length > 0 && item.detail.length > 15)
+  );
+  assert.equal(
+    SITE_WIDE_FEATURES.some((item) => /cari|search/i.test(item.label + item.detail)),
+    false
+  );
 });
 
 test('calculateEconomyEstimate computes earnings, net cash, and diamond conversion accurately', () => {
@@ -132,4 +134,33 @@ test('calculateAcademyUpgrade matches real in-game Artileri and Teknik screensho
   assert.equal(maxed.buildingsNeeded, 0);
   assert.equal(maxed.totalCost, 0);
   assert.equal(maxed.nextTierBonusPercent, null);
+});
+
+test('TOUR_STEPS covers every tab, site-wide utility, menu drawer, and registration form with no search or spreadsheet', async () => {
+  const guideData = await import('../data/guideData');
+  assert.equal(MEMBER_REGISTRATION_FORM_URL, 'https://forms.gle/C3nn514SBUCUpbnq5');
+  assert.equal('MEMBER_SPREADSHEET_URL' in guideData, false);
+  assert.equal('SEARCHABLE_ENTRIES' in guideData, false);
+  assert.equal(TOUR_STORAGE_KEY, 'diplomacia_id_tour_seen_v2');
+  assert.equal(TOUR_STEPS.length, 10);
+  assert.equal(TOUR_STEPS[TOUR_STEPS.length - 1].kind, 'registration');
+
+  const coveredTabs = new Set(TOUR_STEPS.map((s) => s.tab).filter(Boolean));
+  for (const tab of TABS) {
+    assert.ok(coveredTabs.has(tab.id), `Expected TOUR_STEPS to walk through tab ${tab.id}`);
+  }
+  assert.ok(TOUR_STEPS.some((s) => s.targets.includes('#utilityStrip')));
+  assert.ok(TOUR_STEPS.some((s) => s.targets.includes('#mainMenuBtn')));
+  assert.equal(
+    TOUR_STEPS.some((s) => s.targets.includes('#searchInput')),
+    false
+  );
+  for (const step of TOUR_STEPS) {
+    if (step.kind === 'info') {
+      assert.ok(
+        Array.isArray(step.items) && step.items.length >= 3,
+        `Expected explicit feature items for tour step ${step.id}`
+      );
+    }
+  }
 });

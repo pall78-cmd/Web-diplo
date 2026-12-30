@@ -2,6 +2,9 @@ import heroDeskImg from '../assets/images/diplomacia_hero_desk_1798573002920.jpg
 import karachiPortImg from '../assets/images/karachi_port_industry_1798573003351.jpg';
 import corridorMapImg from '../assets/images/maritime_corridor_map_1798573003399.jpg';
 import warTableImg from '../assets/images/tactical_war_table_1798573003885.jpg';
+import healthClinicImg from '../assets/images/health_clinic_hall_1798626527152.jpg';
+import academyHallImg from '../assets/images/academy_strategy_hall_1798626527025.jpg';
+import pdipLogoPng from '../assets/images/pdip_logo_transparent.png';
 
 export interface GuideImageAsset {
   src: string;
@@ -34,6 +37,18 @@ export const GUIDE_IMAGES: Record<string, GuideImageAsset> = {
     alt: 'Meja pasir taktik militer dengan bidak kayu merah dan biru, jangka kuningan, dan peta cetak biru dari sudut pandang atas',
     caption: 'Fig. 4 — Perencanaan ritme serangan dan disiplin order perang @Diplomacia Indonesia.',
     creditNote: 'Ilustrasi editorial ruang operasi taktis',
+  },
+  healthClinic: {
+    src: healthClinicImg,
+    alt: 'Meja apotek dan klinik lapangan bernuansa batu tua dan mahoni dengan timbangan kuningan, botol kaca kuning, perban linen, dan cahaya lampu hangat',
+    caption: 'Fig. 5 — Keseimbangan pemulihan HP harian dan efisiensi penggunaan pil kesehatan.',
+    creditNote: 'Ilustrasi editorial Health Index & logistik medis',
+  },
+  academyHall: {
+    src: academyHallImg,
+    alt: 'Meja ruang studi teknik dan artileri militer dengan jangka kuningan, gulungan cetak biru berpita merah tua, dan lampu meja klasik',
+    caption: 'Fig. 6 — Perencanaan buff sementara Akademi Artileri dan Teknik selama 7 hari.',
+    creditNote: 'Ilustrasi editorial Akademi Militer',
   },
   factoryGuide: {
     src: '/assets/aistudio/IMG-20261229-WA0099_d534bfd0.jpg',
@@ -78,9 +93,9 @@ export const GUIDE_IMAGES: Record<string, GuideImageAsset> = {
     creditNote: 'Poster resmi Partai Demokrasi Indonesia – Pusat (PDI-P)',
   },
   pdipLogo: {
-    src: '/assets/aistudio/IMG-20261222-WA0125_14d67c4d.jpg',
+    src: pdipLogoPng,
     alt: 'Logo resmi Partai Demokrasi Indonesia-Pusat (PDI-P)',
     caption: 'Lambang resmi Partai Demokrasi Indonesia-Pusat (PDI-P).',
-    creditNote: 'Identitas resmi PDI-P',
+    creditNote: 'Identitas resmi PDI-P (PNG transparan)',
   },
 };
