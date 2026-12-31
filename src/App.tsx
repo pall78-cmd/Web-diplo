@@ -144,18 +144,10 @@ export default function App() {
 
   const handleLoadingDone = useCallback(() => {
     setShowLoading(false);
+    if (!tourSeenRef.current) {
+      setShowTour(true);
+    }
   }, []);
-
-  // Trigger onboarding tour ONCE automatically after the initial loading intro finishes
-  useEffect(() => {
-    if (showLoading || tourSeenRef.current) return;
-    const timer = window.setTimeout(() => {
-      if (!tourSeenRef.current) {
-        setShowTour(true);
-      }
-    }, 280);
-    return () => window.clearTimeout(timer);
-  }, [showLoading]);
 
   const handleFinishTour = useCallback(() => {
     tourSeenRef.current = true;
