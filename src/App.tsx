@@ -15,6 +15,7 @@ import {
   COMMUNITY_CONTACTS,
   DAY_ONE_CHECKLIST,
   GLOSSARY_ITEMS,
+  PARTY_WHATSAPP_GROUP_URL,
   PDIP_STATES,
   TABS,
   WHATSAPP_GROUP_URL,
@@ -456,14 +457,24 @@ export default function App() {
               Tanya jawab:{' '}
               <span className="text-ink font-medium">{COMMUNITY_CONTACTS.questions}</span>
             </p>
-            <a
-              href={WHATSAPP_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-positive-ink hover:underline pt-1 font-semibold"
-            >
-              Grup WhatsApp Komunitas ↗
-            </a>
+            <div className="pt-1 flex flex-col items-start gap-1">
+              <a
+                href={PARTY_WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-brand-ink hover:underline font-semibold"
+              >
+                Grup WA Partai PDI-P ↗
+              </a>
+              <a
+                href={WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-positive-ink hover:underline font-semibold"
+              >
+                Grup WA Komunitas ↗
+              </a>
+            </div>
           </div>
         </aside>
 
@@ -548,12 +559,20 @@ export default function App() {
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <a
+              href={PARTY_WHATSAPP_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-ink font-medium hover:underline whitespace-nowrap"
+            >
+              Grup WA Partai ↗
+            </a>
+            <a
               href={WHATSAPP_GROUP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-positive-ink font-medium hover:underline whitespace-nowrap"
             >
-              Grup WhatsApp ↗
+              Grup WA Komunitas ↗
             </a>
             <button
               type="button"

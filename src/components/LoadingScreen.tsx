@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
+import { PARTY_WHATSAPP_GROUP_URL, WHATSAPP_GROUP_URL } from '../data/guideData';
 import { GUIDE_IMAGES } from '../data/guideMedia';
 import { computeIntroVideoLayout, type IntroVideoLayout } from '../utils/guideLogic';
 
@@ -8,14 +10,12 @@ interface LoadingScreenProps {
   fromUserGesture?: boolean;
 }
 
-type LoadingPhase = 'waiting' | 'playing';
+type LoadingPhase = 'waiting' | 'ready' | 'playing';
 
 // Mastered 1080p MP4: vivid glowing red PDI-P sun preserved inside the solar flare + lifted radiant sun audio (-11.8 LUFS, +faststart)
 const INTRO_VIDEO_SRC = '/assets/loading-state-pdip-intro.mp4';
-// Deliberate pause AFTER the website & video finish loading so initial paint settles cleanly before frame 0
-const READY_SETTLE_DELAY_MS = 1100;
-const REPLAY_SETTLE_DELAY_MS = 260;
 const READY_TIMEOUT_MS = 5500;
+const REPLAY_SETTLE_DELAY_MS = 260;
 // Extra hold after the 7s video ends so the luminous sun blink lingers before dissolving into the site
 const END_GLOW_HOLD_MS = 950;
 const FADE_OUT_MS = 720;
@@ -90,14 +90,15 @@ function measureViewportLayout(): IntroVideoLayout {
 }
 
 /**
- * Unskippable, always-on-audio 1080p MP4 intro for Partai Demokrasi Indonesia-Pusat (PDI-P).
+ * Welcome gate + full-audio 1080p MP4 intro for Partai Demokrasi Indonesia-Pusat (PDI-P).
  *
  * Pacing sequence:
- * 1. Holds a clean dark screen with a slow golden breathing dot while waiting for `window.load`,
+ * 1. Holds a clean dark screen with a slow golden dot while waiting for `window.load`,
  *    `document.fonts.ready`, crest logo decode, and video buffer (`readyState >= 3`).
- * 2. Adds a deliberate 1.1s settle pause once loaded so the user never enters mid-jank.
- * 3. Plays the full mastered 1080p video (-11.8 LUFS, crisp red PDI-P sun inside the flare)
- *    with a long, gentle radiant sun blink/pulse synced at t >= 3.4s.
+ * 2. On initial visit, presents a ceremonial welcome message for new members with a single
+ *    "Masuk" button so clicking synchronously unlocks audio across Chrome, Safari, Edge & Firefox.
+ * 3. Plays the full mastered 1080p video (-11.8 LUFS, crisp red PDI-P sun inside the flare,
+ *    "Vox Populi, Vox Dei") with a gentle sun pulse synced at t >= 3.4s.
  * 4. Lingers on the glowing final crest for ~0.95s before a smooth 0.72s crossfade into the guide.
  */
 export function LoadingScreen({
@@ -112,6 +113,8 @@ export function LoadingScreen({
   const [videoLayout, setVideoLayout] = useState<IntroVideoLayout>(measureViewportLayout);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const welcomeGateRef = useRef<HTMLDivElement | null>(null);
+  const gestureStartedRef = useRef(false);
   const doneRef = useRef(false);
   const holdStartedRef = useRef(false);
   const fadeStartedRef = useRef(false);
@@ -132,6 +135,13 @@ export function LoadingScreen({
       window.visualViewport?.removeEventListener('resize', syncLayout);
     };
   }, []);
+
+  // Move keyboard focus smoothly into the welcome gate without drawing an immediate button outline
+  useEffect(() => {
+    if (phase === 'ready') {
+      welcomeGateRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
 
   const clearTimers = () => {
     if (holdTimerRef.current) {
@@ -203,12 +213,14 @@ export function LoadingScreen({
     }, holdMs);
   };
 
-  // Phase 1: Wait for the website & video buffer to finish loading, then hold a clear settle pause.
+  // Phase 1: Wait for the website & video buffer to finish loading, then show welcome gate
+  // (or jump directly to playing on explicit replay from MenuDrawer).
   useEffect(() => {
     let cancelled = false;
     let settleTimer = 0;
 
     clearTimers();
+    gestureStartedRef.current = false;
     doneRef.current = false;
     holdStartedRef.current = false;
     fadeStartedRef.current = false;
@@ -221,12 +233,12 @@ export function LoadingScreen({
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     setPrefersReduced(Boolean(reduced));
 
-    const skipPageWait = replayToken > 0 || fromUserGesture;
+    const skipWelcomeGate = replayToken > 0 || fromUserGesture;
 
     const readinessPromises: Promise<unknown>[] = [
       preloadLogoAsset(GUIDE_IMAGES.pdipLogo.src),
     ];
-    if (!skipPageWait) {
+    if (!skipWelcomeGate) {
       readinessPromises.push(waitForWindowLoad(), waitForFonts());
     }
     if (!reduced) {
@@ -234,16 +246,19 @@ export function LoadingScreen({
     }
 
     const timeoutCap = new Promise<void>((resolve) => {
-      window.setTimeout(resolve, skipPageWait ? 2200 : READY_TIMEOUT_MS);
+      window.setTimeout(resolve, skipWelcomeGate ? 2200 : READY_TIMEOUT_MS);
     });
 
     Promise.race([Promise.all(readinessPromises), timeoutCap]).then(() => {
       if (cancelled) return;
-      const delayMs = skipPageWait ? REPLAY_SETTLE_DELAY_MS : READY_SETTLE_DELAY_MS;
-      settleTimer = window.setTimeout(() => {
-        if (cancelled) return;
-        setPhase('playing');
-      }, delayMs);
+      if (skipWelcomeGate) {
+        settleTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setPhase('playing');
+        }, REPLAY_SETTLE_DELAY_MS);
+      } else {
+        setPhase('ready');
+      }
     });
 
     return () => {
@@ -252,7 +267,42 @@ export function LoadingScreen({
     };
   }, [replayToken, fromUserGesture]);
 
-  // Phase 2: Play the mastered 1080p MP4 intro with balanced always-on audio once settled.
+  // Trigger audio-unlocked playback synchronously inside the click handler (required by Chrome/Safari)
+  const handleEnterClick = () => {
+    if (phase !== 'ready') return;
+
+    if (!prefersReduced) {
+      const video = videoRef.current;
+      if (video) {
+        gestureStartedRef.current = true;
+        try {
+          video.currentTime = 0;
+        } catch {
+          // Ignore if metadata not seekable yet
+        }
+        video.muted = false;
+        try {
+          video.volume = TARGET_INTRO_VOLUME;
+        } catch {
+          // Ignore on devices with read-only volume (iOS Safari)
+        }
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            if (doneRef.current) return;
+            video.muted = true;
+            video.play().catch(() => {
+              triggerFadeAndFinish(300);
+            });
+          });
+        }
+      }
+    }
+
+    setPhase('playing');
+  };
+
+  // Phase 2: Monitor playback lifecycle (and start playback on menu-triggered replays)
   useEffect(() => {
     if (phase !== 'playing') return;
 
@@ -279,7 +329,7 @@ export function LoadingScreen({
     let cancelled = false;
     let fallbackTimer = 0;
 
-    // Silent unlock if cold-load autoplay policy held audio muted
+    // Silent unlock fallback if a browser still held audio muted
     const unlockAudioOnGesture = () => {
       const v = videoRef.current;
       if (!v || cancelled) return;
@@ -322,27 +372,29 @@ export function LoadingScreen({
       triggerFadeAndFinish(FADE_OUT_MS);
     }, FALLBACK_MAX_PLAY_MS);
 
-    try {
-      video.currentTime = 0;
-    } catch {
-      // Ignore if metadata not seekable yet
-    }
-    video.muted = false;
-    try {
-      video.volume = TARGET_INTRO_VOLUME;
-    } catch {
-      // Ignore on iOS Safari
-    }
+    if (!gestureStartedRef.current) {
+      try {
+        video.currentTime = 0;
+      } catch {
+        // Ignore if metadata not seekable yet
+      }
+      video.muted = false;
+      try {
+        video.volume = TARGET_INTRO_VOLUME;
+      } catch {
+        // Ignore on iOS Safari
+      }
 
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        if (cancelled || doneRef.current) return;
-        video.muted = true;
-        video.play().catch(() => {
-          if (!cancelled) triggerFadeAndFinish(300);
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (cancelled || doneRef.current) return;
+          video.muted = true;
+          video.play().catch(() => {
+            if (!cancelled) triggerFadeAndFinish(300);
+          });
         });
-      });
+      }
     }
 
     return () => {
@@ -363,14 +415,15 @@ export function LoadingScreen({
       key={replayToken}
       id="pdipLoadingScreen"
       data-phase={phase}
-      role="status"
-      aria-live="polite"
+      role={phase === 'ready' ? 'dialog' : 'status'}
+      aria-modal={phase === 'ready' ? true : undefined}
+      aria-live={phase === 'ready' ? undefined : 'polite'}
       aria-label="Intro Partai Demokrasi Indonesia-Pusat (PDI-P) — Diplomacia Indonesia"
-      className={`fixed inset-0 h-[100dvh] w-full z-[100] flex items-center justify-center overflow-hidden bg-black text-center select-none transition-opacity duration-700 ease-out ${
-        fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 h-[100dvh] w-full z-[100] flex items-center justify-center overflow-hidden bg-black text-center transition-opacity duration-700 ease-out ${
+        phase === 'ready' ? 'select-auto' : 'select-none'
+      } ${fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
     >
-      {/* Calm slow-blinking dot held during website load + 1.1s settle pause before frame 0 */}
+      {/* Calm slow-blinking dot held during initial website & video buffer load */}
       {phase === 'waiting' && (
         <div
           id="pdipWaitDot"
@@ -381,7 +434,7 @@ export function LoadingScreen({
         </div>
       )}
 
-      {/* Adaptive safe-zone 1080p MP4 framing that stays bold & uncropped across all gadgets */}
+      {/* Adaptive safe-zone 1080p MP4 framing kept mounted so Masuk click can call video.play() synchronously */}
       {!prefersReduced && (
         <div
           style={{
@@ -428,6 +481,90 @@ export function LoadingScreen({
               />
             </>
           )}
+        </div>
+      )}
+
+      {/* Ceremonial welcome gate for new members — unlocks full audio on Masuk click */}
+      {phase === 'ready' && (
+        <div
+          ref={welcomeGateRef}
+          id="pdipWelcomeGate"
+          tabIndex={-1}
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto px-6 py-8 bg-[#0d0a0a] outline-none"
+        >
+          {/* Subtle warm crimson & aged brass ambient halo */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(178,40,51,0.18)_0%,rgba(216,178,94,0.06)_36%,transparent_68%)]"
+          />
+
+          <div className="relative z-10 my-auto w-full max-w-xl flex flex-col items-center panel-enter">
+            {/* Level 1: Brand crest & greeting */}
+            <img
+              src={GUIDE_IMAGES.pdipLogo.src}
+              alt="Logo Partai Demokrasi Indonesia-Pusat (PDI-P)"
+              referrerPolicy="no-referrer"
+              className="h-[72px] w-[72px] sm:h-24 sm:w-24 object-contain drop-shadow-[0_12px_32px_rgba(200,51,62,0.28)]"
+            />
+
+            <div className="mt-4 sm:mt-5 h-px w-14 bg-[#d8b25e]/55" aria-hidden="true" />
+
+            <p className="mt-4 text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#e0bd72]">
+              Panduan Resmi Komunitas · Diplomacia Indonesia
+            </p>
+
+            <h1 className="mt-2.5 font-serif text-[25px] sm:text-[34px] font-semibold leading-[1.22] tracking-[-0.01em] text-[#fff6ea] text-balance">
+              Selamat Datang, New Member Partai Demokrasi Indonesia-Pusat
+            </h1>
+
+            <p className="mt-3 text-sm sm:text-[15px] leading-[1.6] text-[#d4cbc1] max-w-[46ch]">
+              Terima kasih telah bergabung bersama keluarga besar PDI-P. Ketuk tombol di bawah untuk memutar sambutan pembuka beserta suaranya dan masuk ke panduan lengkap.
+            </p>
+
+            <p className="mt-2.5 font-serif italic text-sm text-[#e8d2ab]">
+              &ldquo;Vox Populi, Vox Dei&rdquo;
+            </p>
+
+            {/* Level 2: Primary dominant CTA */}
+            <button
+              id="pdipEnterBtn"
+              type="button"
+              onClick={handleEnterClick}
+              className="mt-6 sm:mt-7 inline-flex min-h-[48px] w-full max-w-[220px] items-center justify-center gap-2.5 rounded bg-[#c8333e] px-8 py-3 text-sm font-semibold tracking-wide text-[#fff8f5] hover:bg-[#b22833] active:scale-[0.99] transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e0bd72]"
+            >
+              <span>Masuk</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+
+            {/* Level 3: Quiet subordinate WhatsApp group directory */}
+            <div className="mt-7 sm:mt-8 w-full max-w-[460px] border-t border-[#fff6ea]/12 pt-4 sm:pt-5">
+              <p className="text-xs font-medium text-[#b5a99e]">
+                Gabung Grup WhatsApp Resmi
+              </p>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a
+                  id="welcomePartyWaLink"
+                  href={PARTY_WHATSAPP_GROUP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded border border-[#c8333e]/45 bg-[#1a1212]/70 px-4 py-2 text-xs font-semibold text-[#f6a5ab] hover:bg-[#c8333e]/16 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0bd72]"
+                >
+                  <span>Grup WA Partai PDI-P</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                </a>
+                <a
+                  id="welcomeCommunityWaLink"
+                  href={WHATSAPP_GROUP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded border border-[#52b788]/40 bg-[#121714]/70 px-4 py-2 text-xs font-semibold text-[#96dcb8] hover:bg-[#52b788]/14 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0bd72]"
+                >
+                  <span>Grup WA Komunitas</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

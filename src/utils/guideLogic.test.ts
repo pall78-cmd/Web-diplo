@@ -113,6 +113,7 @@ test('formatWhatsAppSummary reflects completed count and community details', () 
   assert.ok(text.includes('https://diplomacia.com.tr/world/region/sanghay'));
   assert.ok(text.includes('https://diplomacia.com.tr/world/region/karaci'));
   assert.ok(text.includes('https://diplomacia.com.tr/world/region/ulanbatur'));
+  assert.ok(text.includes('https://chat.whatsapp.com/IB2Oq0i6d9BAOVkKHpcSzD'));
   assert.ok(text.includes('PDIP'));
   assert.ok(text.includes('@Diplomacia Indonesia'));
   assert.ok(!text.toLowerCase().includes('verberos'));

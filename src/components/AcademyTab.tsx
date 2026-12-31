@@ -7,6 +7,7 @@ import {
   ACADEMY_SKILL_GUIDE,
   COMMUNITY_CONTACTS,
   FAQ_ITEMS,
+  PARTY_WHATSAPP_GROUP_URL,
   WHATSAPP_GROUP_URL,
   type AcademyBuildingType,
 } from '../data/guideData';
@@ -329,15 +330,26 @@ export function AcademyTab({ onZoomImage }: AcademyTabProps) {
             {COMMUNITY_CONTACTS.party}
           </p>
         </div>
-        <a
-          href={WHATSAPP_GROUP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded border border-positive/55 px-5 py-2.5 text-xs font-semibold text-positive-ink hover:bg-positive-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-        >
-          Gabung Grup WhatsApp
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href={PARTY_WHATSAPP_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded border border-brand/55 px-4 py-2.5 text-xs font-semibold text-brand-ink hover:bg-brand-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+          >
+            Grup WA Partai PDI-P
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a
+            href={WHATSAPP_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded border border-positive/55 px-4 py-2.5 text-xs font-semibold text-positive-ink hover:bg-positive-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+          >
+            Grup WA Komunitas
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </section>
     </div>
   );

@@ -142,6 +142,9 @@ export const KARACHI_IN_GAME_SNAPSHOT = {
 export const WHATSAPP_GROUP_URL =
   'https://chat.whatsapp.com/FyIdERTjhvd4T0vi6yee45?s=cl&p=a&mlu=4&ilr=4';
 
+export const PARTY_WHATSAPP_GROUP_URL =
+  'https://chat.whatsapp.com/IB2Oq0i6d9BAOVkKHpcSzD';
+
 export const MEMBER_REGISTRATION_FORM_URL =
   'https://forms.gle/C3nn514SBUCUpbnq5';
 

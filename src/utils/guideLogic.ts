@@ -1,5 +1,6 @@
 import {
   DAY_ONE_CHECKLIST,
+  PARTY_WHATSAPP_GROUP_URL,
   PDIP_STATES,
   WHATSAPP_GROUP_URL,
   type TabId,
@@ -186,7 +187,8 @@ export function formatWhatsAppSummary(completedIds: string[]): string {
     '',
     'Order perang: @Diplomacia Indonesia',
     'Tanya jawab: @Pertanyaan / @First Movement Academy',
-    `Grup WA: ${WHATSAPP_GROUP_URL}`,
+    `Grup WA Partai PDI-P: ${PARTY_WHATSAPP_GROUP_URL}`,
+    `Grup WA Komunitas: ${WHATSAPP_GROUP_URL}`,
   ].join('\n');
 }
 

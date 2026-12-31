@@ -11,6 +11,7 @@ import {
 import {
   COMMUNITY_CONTACTS,
   MEMBER_REGISTRATION_FORM_URL,
+  PARTY_WHATSAPP_GROUP_URL,
   WHATSAPP_GROUP_URL,
 } from '../data/guideData';
 import { PdipLogo } from './PdipLogo';
@@ -210,15 +211,26 @@ export function MenuDrawer({
               Tanya jawab:{' '}
               <span className="font-medium text-ink">{COMMUNITY_CONTACTS.questions}</span>
             </p>
-            <a
-              href={WHATSAPP_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex w-full items-center justify-between gap-2 rounded border border-positive/50 px-3.5 py-2.5 text-xs font-semibold text-positive-ink hover:bg-positive-soft transition-colors min-h-[42px]"
-            >
-              <span>Grup WhatsApp Komunitas</span>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
+            <div className="pt-2 space-y-2">
+              <a
+                href={PARTY_WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-between gap-2 rounded border border-brand/55 px-3.5 py-2.5 text-xs font-semibold text-brand-ink hover:bg-brand-soft transition-colors min-h-[42px]"
+              >
+                <span>Grup WA Partai PDI-P</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href={WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-between gap-2 rounded border border-positive/50 px-3.5 py-2.5 text-xs font-semibold text-positive-ink hover:bg-positive-soft transition-colors min-h-[42px]"
+              >
+                <span>Grup WA Komunitas</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
           </section>
         </div>
       </aside>

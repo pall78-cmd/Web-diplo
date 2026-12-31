@@ -1,7 +1,8 @@
-import { Check, ChevronRight, Copy } from 'lucide-react';
+import { Check, ChevronRight, Copy, ExternalLink } from 'lucide-react';
 import {
   CHAPTER_FEATURE_MAP,
   DAY_ONE_CHECKLIST,
+  PARTY_WHATSAPP_GROUP_URL,
   SITE_WIDE_FEATURES,
   STARTER_RESOURCES,
   TABS,
@@ -70,6 +71,17 @@ export function DayOneTab({
                 </>
               )}
             </button>
+
+            <a
+              id="dayOnePartyWaLink"
+              href={PARTY_WHATSAPP_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded border border-brand/55 px-4 py-2.5 text-xs font-semibold text-brand-ink hover:bg-brand-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              Grup WA Partai PDI-P
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
 
             {copyFeedback === 'error' && (
               <span className="text-xs text-brand-ink" role="status">
