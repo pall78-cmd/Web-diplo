@@ -61,6 +61,10 @@ export function ChapterPager({ activeTab, onNavigateTab }: ChapterPagerProps) {
           />
         </button>
       )}
+
+      <p className="lg:hidden col-span-full text-center text-xs text-ink-muted pt-1">
+        Geser kiri atau kanan di area baca untuk pindah bab.
+      </p>
     </nav>
   );
 }

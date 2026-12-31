@@ -5,7 +5,14 @@ import {
   calculateEconomyEstimate,
   calculateBattlePlan,
   calculateAcademyUpgrade,
+  computeIntroVideoLayout,
+  computeSwipePreview,
+  evaluateChapterSwipe,
   formatWhatsAppSummary,
+  getAdjacentTabId,
+  isSwipeEdgeBlocked,
+  REG_CLICKED_STORAGE_KEY,
+  resolveInitialRegistrationPhase,
   TOUR_STORAGE_KEY,
 } from './guideLogic';
 import {
@@ -164,3 +171,148 @@ test('TOUR_STEPS covers every tab, site-wide utility, menu drawer, and registrat
     }
   }
 });
+
+test('resolveInitialRegistrationPhase opens avatar guide when member previously clicked registration', () => {
+  assert.equal(REG_CLICKED_STORAGE_KEY, 'diplomacia_id_reg_clicked_v1');
+  assert.equal(resolveInitialRegistrationPhase(false), 'form');
+  assert.equal(resolveInitialRegistrationPhase(true), 'avatar');
+});
+
+test('computeIntroVideoLayout keeps logo/text bold and uncropped across every gadget ratio', () => {
+  const phone = computeIntroVideoLayout(390, 844);
+  // Larger than viewport width so logo is bold (not a tiny 390x219 strip), with edge fade
+  assert.ok(phone.width > 700 && phone.width < 900);
+  assert.ok(phone.width * 0.347 <= 390 * 0.9, 'Subtitle text must fit comfortably inside phone width');
+  assert.equal(phone.needsEdgeFade, true);
+
+  const laptop = computeIntroVideoLayout(1440, 900);
+  assert.equal(laptop.width, 1600);
+  assert.equal(laptop.height, 900);
+  assert.equal(laptop.needsEdgeFade, false);
+
+  const desktop = computeIntroVideoLayout(1920, 1080);
+  assert.equal(desktop.width, 1920);
+  assert.equal(desktop.height, 1080);
+  assert.equal(desktop.needsEdgeFade, false);
+
+  const ultrawide = computeIntroVideoLayout(2560, 1080);
+  assert.ok(ultrawide.height * 0.765 <= 1080 * 0.92, 'Crest and tagline must not clip on ultrawide');
+  assert.equal(ultrawide.needsEdgeFade, true);
+
+  const phoneLandscape = computeIntroVideoLayout(844, 390);
+  assert.ok(phoneLandscape.height * 0.765 <= 390 * 0.92, 'Crest and tagline must fit on rotated phone');
+});
+
+test('chapter swipe helpers accept deliberate horizontal swipes and reject taps, diagonal scrolls, and edge swipes', () => {
+  const order = TABS.map((t) => t.id);
+
+  // Adjacent navigation bounds
+  assert.equal(getAdjacentTabId(order, 'hari-pertama', 'prev'), null);
+  assert.equal(getAdjacentTabId(order, 'hari-pertama', 'next'), 'ekonomi');
+  assert.equal(getAdjacentTabId(order, 'akademi', 'prev'), 'health');
+  assert.equal(getAdjacentTabId(order, 'akademi', 'next'), null);
+
+  // Edge guard protects iOS/Android system back swipe
+  assert.equal(isSwipeEdgeBlocked(12, 390), true);
+  assert.equal(isSwipeEdgeBlocked(378, 390), true);
+  assert.equal(isSwipeEdgeBlocked(195, 390), false);
+
+  // Deliberate swipe left -> next chapter
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 280,
+      startY: 400,
+      endX: 180,
+      endY: 410,
+      durationMs: 260,
+      viewportWidth: 390,
+    }),
+    'next'
+  );
+
+  // Deliberate swipe right -> prev chapter
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 110,
+      startY: 400,
+      endX: 220,
+      endY: 390,
+      durationMs: 280,
+      viewportWidth: 390,
+    }),
+    'prev'
+  );
+
+  // Reject short tap jitter
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 200,
+      startY: 400,
+      endX: 165,
+      endY: 404,
+      durationMs: 120,
+      viewportWidth: 390,
+    }),
+    null
+  );
+
+  // Reject diagonal vertical scrolling
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 260,
+      startY: 500,
+      endX: 170,
+      endY: 420,
+      durationMs: 250,
+      viewportWidth: 390,
+    }),
+    null
+  );
+
+  // Reject edge swipe, multi-touch, and very slow drags
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 10,
+      startY: 400,
+      endX: 180,
+      endY: 400,
+      durationMs: 200,
+      viewportWidth: 390,
+    }),
+    null
+  );
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 280,
+      startY: 400,
+      endX: 140,
+      endY: 400,
+      durationMs: 200,
+      viewportWidth: 390,
+      multiTouch: true,
+    }),
+    null
+  );
+  assert.equal(
+    evaluateChapterSwipe({
+      startX: 280,
+      startY: 400,
+      endX: 140,
+      endY: 400,
+      durationMs: 1200,
+      viewportWidth: 390,
+    }),
+    null
+  );
+
+  // Dead-zone keeps taps and vertical scrolls locked at null (0px movement)
+  assert.equal(computeSwipePreview(-16, 2, true), null);
+  assert.equal(computeSwipePreview(-40, 35, true), null);
+  assert.equal(computeSwipePreview(-60, 5, false), null);
+  const preview = computeSwipePreview(-72, 4, true);
+  assert.ok(preview);
+  assert.equal(preview.direction, 'next');
+  assert.equal(preview.progress, 1);
+  assert.ok(preview.offsetX < 0);
+});
+

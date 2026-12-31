@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import {
   KARACHI_IN_GAME_SNAPSHOT,
+  PDIP_PROFILE,
   PDIP_STATES,
   RELOCATION_STEPS,
   VISA_REGIONS,
@@ -313,6 +314,60 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
           >
             Buka Perang &amp; Taktik →
           </button>
+        </div>
+      </section>
+
+      {/* Official PDI-P Party Profile & Poster paired naturally with the 4 PDI-P states */}
+      <section
+        id="pdipProfileSection"
+        aria-labelledby="pdip-profile-heading"
+        className="border-t border-hairline-strong pt-8 grid md:grid-cols-12 gap-8 lg:gap-10 items-start"
+      >
+        <div className="md:col-span-5">
+          <ZoomableFigure
+            asset={GUIDE_IMAGES.pdipPoster}
+            onZoom={onZoomImage}
+            fit="contain"
+            aspectClass="aspect-[3/4] max-h-[460px] mx-auto bg-surface-inset"
+          />
+        </div>
+
+        <div className="md:col-span-7 space-y-5">
+          <div className="space-y-2.5">
+            <h2 id="pdip-profile-heading" className="font-serif text-xl sm:text-[22px] font-semibold leading-[1.3] text-ink">
+              {PDIP_PROFILE.headline}
+            </h2>
+            <p className="font-serif italic text-[17px] text-accent leading-snug">
+              &ldquo;{PDIP_PROFILE.tagline}&rdquo; ·{' '}
+              <span className="not-italic font-sans text-xs font-medium text-ink-muted">
+                {PDIP_PROFILE.motto}
+              </span>
+            </p>
+            <p className="text-sm text-ink-secondary leading-[1.65] max-w-[60ch]">
+              {PDIP_PROFILE.description}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="font-sans text-[15px] font-semibold text-ink">
+              Program &amp; Divisi PDI-P
+            </h3>
+            <ul className="divide-y divide-hairline border-y border-hairline">
+              {PDIP_PROFILE.divisions.map((item) => (
+                <li
+                  key={item.title}
+                  className="py-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"
+                >
+                  <span className="font-medium text-ink">{item.title}</span>
+                  {item.detail && (
+                    <span className="text-xs sm:text-sm text-ink-secondary">
+                      {item.detail}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
     </div>

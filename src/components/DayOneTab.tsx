@@ -1,10 +1,7 @@
-import { useState } from 'react';
-import { Check, ChevronRight, Copy, ExternalLink, RotateCcw } from 'lucide-react';
+import { Check, ChevronRight, Copy } from 'lucide-react';
 import {
   CHAPTER_FEATURE_MAP,
   DAY_ONE_CHECKLIST,
-  MEMBER_REGISTRATION_FORM_URL,
-  PDIP_PROFILE,
   SITE_WIDE_FEATURES,
   STARTER_RESOURCES,
   TABS,
@@ -16,7 +13,6 @@ import { ZoomableFigure } from './ZoomableFigure';
 interface DayOneTabProps {
   completedIds: string[];
   onToggleStep: (id: string) => void;
-  onResetChecklist: () => void;
   onCopySummary: () => void;
   copyFeedback: 'idle' | 'copied' | 'error';
   onZoomImage: (asset: GuideImageAsset) => void;
@@ -26,13 +22,11 @@ interface DayOneTabProps {
 export function DayOneTab({
   completedIds,
   onToggleStep,
-  onResetChecklist,
   onCopySummary,
   copyFeedback,
   onZoomImage,
   onNavigateTab,
 }: DayOneTabProps) {
-  const [confirmingReset, setConfirmingReset] = useState(false);
   const completedSet = new Set(completedIds);
   const progressPercent = Math.round((completedIds.length / DAY_ONE_CHECKLIST.length) * 100);
 
@@ -77,49 +71,6 @@ export function DayOneTab({
               )}
             </button>
 
-            <a
-              href={MEMBER_REGISTRATION_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded border border-hairline-strong px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand hover:text-brand-ink transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              Pendataan Member Baru
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-
-            {!confirmingReset ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingReset(true)}
-                disabled={completedIds.length === 0}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset
-              </button>
-            ) : (
-              <div className="inline-flex items-center gap-2 text-xs">
-                <span className="text-ink-secondary">Hapus progres?</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onResetChecklist();
-                    setConfirmingReset(false);
-                  }}
-                  className="rounded bg-brand px-3 py-1.5 font-semibold text-brand-solid-fg hover:bg-brand-hover transition-colors whitespace-nowrap"
-                >
-                  Ya
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmingReset(false)}
-                  className="px-2 py-1.5 text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
-                >
-                  Batal
-                </button>
-              </div>
-            )}
-
             {copyFeedback === 'error' && (
               <span className="text-xs text-brand-ink" role="status">
                 Gagal menyalin otomatis. Coba izinkan clipboard browser.
@@ -162,7 +113,7 @@ export function DayOneTab({
               Enam Langkah Awal Wajib
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-              Centang tersimpan otomatis di perangkat ini.
+              Centang tersimpan otomatis di perangkat ini — klik lagi untuk membatalkan.
             </p>
           </div>
           <div className="text-left sm:text-right">
@@ -328,74 +279,6 @@ export function DayOneTab({
               </div>
             ))}
           </dl>
-        </div>
-      </section>
-
-      {/* Open Broadsheet Party Profile Ledger paired directly with the official PDI-P Poster */}
-      <section
-        aria-labelledby="pdip-profile-heading"
-        className="border-t border-hairline-strong pt-8 grid md:grid-cols-12 gap-8 lg:gap-10 items-start"
-      >
-        <div className="md:col-span-5">
-          <ZoomableFigure
-            asset={GUIDE_IMAGES.pdipPoster}
-            onZoom={onZoomImage}
-            fit="contain"
-            aspectClass="aspect-[3/4] max-h-[460px] mx-auto bg-surface-inset"
-          />
-        </div>
-
-        <div className="md:col-span-7 space-y-5">
-          <div className="space-y-2.5">
-            <h2 id="pdip-profile-heading" className="font-serif text-xl sm:text-[22px] font-semibold leading-[1.3] text-ink">
-              {PDIP_PROFILE.headline}
-            </h2>
-            <p className="font-serif italic text-[17px] text-accent leading-snug">
-              &ldquo;{PDIP_PROFILE.tagline}&rdquo; · <span className="not-italic font-sans text-xs font-medium text-ink-muted">{PDIP_PROFILE.motto}</span>
-            </p>
-            <p className="text-sm text-ink-secondary leading-[1.65] max-w-[60ch]">
-              {PDIP_PROFILE.description}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="font-sans text-[15px] font-semibold text-ink">
-              Program &amp; Divisi PDI-P
-            </h3>
-            <ul className="divide-y divide-hairline border-y border-hairline">
-              {PDIP_PROFILE.divisions.map((item) => (
-                <li
-                  key={item.title}
-                  className="py-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"
-                >
-                  <span className="font-medium text-ink">{item.title}</span>
-                  {item.detail && (
-                    <span className="text-xs sm:text-sm text-ink-secondary">
-                      {item.detail}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-            <a
-              href={MEMBER_REGISTRATION_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-brand-ink hover:underline whitespace-nowrap"
-            >
-              Isi Pendataan Member Baru ↗
-            </a>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('visa')}
-              className="font-semibold text-ink hover:text-brand-ink hover:underline whitespace-nowrap"
-            >
-              Buka Visa &amp; Peta →
-            </button>
-          </div>
         </div>
       </section>
     </div>

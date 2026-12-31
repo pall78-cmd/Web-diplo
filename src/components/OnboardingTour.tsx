@@ -5,6 +5,7 @@ import {
   ChevronRight,
   ClipboardList,
   Copy,
+  Download,
   ExternalLink,
   X,
 } from 'lucide-react';
@@ -15,6 +16,12 @@ import {
   type TabId,
 } from '../data/guideData';
 import { GUIDE_IMAGES } from '../data/guideMedia';
+import {
+  hasClickedRegistration,
+  markRegistrationClicked,
+  resolveInitialRegistrationPhase,
+  type RegistrationPhase,
+} from '../utils/guideLogic';
 
 const REGISTRATION_STEP_INDEX = (() => {
   const idx = TOUR_STEPS.findIndex((s) => s.kind === 'registration');
@@ -23,6 +30,7 @@ const REGISTRATION_STEP_INDEX = (() => {
 
 interface OnboardingTourProps {
   open: boolean;
+  initialMode?: 'tour' | 'avatar';
   activeTab: TabId;
   onNavigateTab: (tab: TabId) => void;
   onFinish: () => void;
@@ -33,6 +41,7 @@ interface RectBox {
   left: number;
   width: number;
   height: number;
+  mode: 'fixed' | 'absolute';
 }
 
 function findFirstVisibleTarget(selectors: string[]): HTMLElement | null {
@@ -58,11 +67,13 @@ function findFirstVisibleTarget(selectors: string[]): HTMLElement | null {
  */
 export function OnboardingTour({
   open,
+  initialMode = 'tour',
   activeTab,
   onNavigateTab,
   onFinish,
 }: OnboardingTourProps) {
   const [stepIndex, setStepIndex] = useState(0);
+  const [regPhase, setRegPhase] = useState<RegistrationPhase>('form');
   const [targetRect, setTargetRect] = useState<RectBox | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -76,10 +87,22 @@ export function OnboardingTour({
   const isRegistration = step.kind === 'registration';
   const progressPct = Math.round(((stepIndex + 1) / TOUR_STEPS.length) * 100);
 
+  const goToRegistrationStep = useCallback(() => {
+    setRegPhase(resolveInitialRegistrationPhase(hasClickedRegistration()));
+    setStepIndex(REGISTRATION_STEP_INDEX);
+  }, []);
+
   const skipToRegistration = useCallback(() => {
     skipOriginRef.current = stepIndex;
-    setStepIndex(REGISTRATION_STEP_INDEX);
-  }, [stepIndex]);
+    goToRegistrationStep();
+  }, [stepIndex, goToRegistrationStep]);
+
+  const handleOpenAvatarGuide = useCallback((markClicked: boolean) => {
+    if (markClicked) {
+      markRegistrationClicked();
+    }
+    setRegPhase('avatar');
+  }, []);
 
   const handleBackFromRegistration = useCallback(() => {
     if (skipOriginRef.current !== null) {
@@ -94,21 +117,31 @@ export function OnboardingTour({
   useEffect(() => {
     if (open) {
       skipOriginRef.current = null;
-      setStepIndex(0);
+      if (initialMode === 'avatar') {
+        setStepIndex(REGISTRATION_STEP_INDEX);
+        setRegPhase('avatar');
+      } else {
+        setStepIndex(0);
+        setRegPhase(resolveInitialRegistrationPhase(hasClickedRegistration()));
+      }
       setCopyState('idle');
     }
-  }, [open]);
+  }, [open, initialMode]);
 
-  // Reset internal scrollable text back to top synchronously on every step change or reopen
+  // Reset internal scrollable text AND wipe previous highlight box synchronously on every step/phase change
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setTargetRect(null);
+      return;
+    }
+    setTargetRect(null);
     if (bodyRef.current) {
       bodyRef.current.scrollTop = 0;
     }
     if (cardRef.current) {
       cardRef.current.scrollTop = 0;
     }
-  }, [open, stepIndex]);
+  }, [open, stepIndex, regPhase]);
 
   // Live-switch the active chapter behind the coach bar so the member sees the real feature
   useEffect(() => {
@@ -135,21 +168,41 @@ export function OnboardingTour({
       return;
     }
     const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > window.innerHeight) {
+    if (r.width <= 0 || r.height <= 0) {
       setTargetRect(null);
       return;
     }
+
+    const pos = getComputedStyle(el).position;
+    const isFixedOrSticky =
+      pos === 'fixed' || pos === 'sticky' || Boolean(el.closest('header'));
     const pad = 4;
-    const left = Math.max(2, r.left - pad);
-    const top = Math.max(2, r.top - pad);
-    const right = Math.min(window.innerWidth - 2, r.right + pad);
-    const bottom = Math.min(window.innerHeight - 2, r.bottom + pad);
-    setTargetRect({
-      top,
-      left,
-      width: Math.max(0, right - left),
-      height: Math.max(0, bottom - top),
-    });
+
+    if (isFixedOrSticky) {
+      const left = Math.max(2, Math.round(r.left - pad));
+      const top = Math.max(2, Math.round(r.top - pad));
+      const right = Math.min(window.innerWidth - 2, Math.round(r.right + pad));
+      const bottom = Math.min(window.innerHeight - 2, Math.round(r.bottom + pad));
+      setTargetRect({
+        top,
+        left,
+        width: Math.max(0, right - left),
+        height: Math.max(0, bottom - top),
+        mode: 'fixed',
+      });
+    } else {
+      // Weld highlight ring directly to document coordinates so it never drifts or floats during scroll
+      const left = Math.max(2, Math.round(r.left + window.scrollX - pad));
+      const top = Math.max(2, Math.round(r.top + window.scrollY - pad));
+      const maxW = document.documentElement.scrollWidth - left - 2;
+      setTargetRect({
+        top,
+        left,
+        width: Math.max(0, Math.min(maxW, Math.round(r.width + pad * 2))),
+        height: Math.max(0, Math.round(r.height + pad * 2)),
+        mode: 'absolute',
+      });
+    }
   }, [open, isRegistration, step.targets]);
 
   useEffect(() => {
@@ -160,44 +213,77 @@ export function OnboardingTour({
       document.body.style.overflow = 'hidden';
     }
 
-    const scrollTargetIntoView = () => {
-      if (isRegistration || !step.targets.length) {
+    // Wait until the active tab matches step.tab so measurements never lock to the outgoing tab
+    const waitingForTab = Boolean(step.tab && activeTab !== step.tab);
+
+    let rafId = 0;
+    const scheduleMeasure = () => {
+      if (waitingForTab || rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
         measureTarget();
+      });
+    };
+
+    let settleRaf = 0;
+    const scrollAndMeasure = () => {
+      if (waitingForTab || isRegistration || !step.targets.length) {
+        setTargetRect(null);
         return;
       }
       const el = findFirstVisibleTarget(step.targets);
       if (el) {
         const pos = getComputedStyle(el).position;
-        if (pos !== 'fixed' && pos !== 'sticky') {
+        const isFixedOrSticky =
+          pos === 'fixed' || pos === 'sticky' || Boolean(el.closest('header'));
+        if (!isFixedOrSticky) {
           const rect = el.getBoundingClientRect();
           const absoluteTop = rect.top + window.scrollY;
-          const headerOffset = 82;
-          const desiredTop = Math.max(0, absoluteTop - headerOffset);
-          if (rect.top < 70 || rect.top > window.innerHeight * 0.5) {
-            window.scrollTo({ top: desiredTop, behavior: 'auto' });
-          }
+          const headerEl = document.querySelector('header');
+          const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 64;
+          const desiredTop = Math.max(0, Math.round(absoluteTop - headerHeight - 20));
+          // Force instant scroll so CSS `scroll-behavior: smooth` never lags the highlight box
+          window.scrollTo({ top: desiredTop, behavior: 'instant' as ScrollBehavior });
         }
       }
-      measureTarget();
+      settleRaf = window.requestAnimationFrame(() => {
+        measureTarget();
+      });
     };
 
-    const t0 = window.setTimeout(scrollTargetIntoView, 40);
-    const t1 = window.setTimeout(measureTarget, 140);
-    const t2 = window.setTimeout(measureTarget, 280);
+    const t0 = window.setTimeout(scrollAndMeasure, 20);
 
-    window.addEventListener('resize', measureTarget);
-    window.addEventListener('scroll', measureTarget, true);
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    // Only need scroll re-measure for fixed/sticky targets
+    const onScroll = () => {
+      const el = findFirstVisibleTarget(step.targets);
+      if (!el) return;
+      const pos = getComputedStyle(el).position;
+      if (pos === 'fixed' || pos === 'sticky' || Boolean(el.closest('header'))) {
+        scheduleMeasure();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isRegistration) {
-          onFinish();
+          // Rule 2: Pressing Escape on the form modal redirects to the profile-photo guide first
+          if (regPhase === 'form') {
+            setRegPhase('avatar');
+          } else {
+            onFinish();
+          }
         } else {
           skipToRegistration();
         }
       } else if (e.key === 'ArrowRight' && stepIndex < TOUR_STEPS.length - 1) {
         skipOriginRef.current = null;
-        setStepIndex((i) => i + 1);
+        if (stepIndex + 1 === REGISTRATION_STEP_INDEX) {
+          goToRegistrationStep();
+        } else {
+          setStepIndex((i) => i + 1);
+        }
       } else if (e.key === 'ArrowLeft' && stepIndex > 0) {
         if (isRegistration) {
           handleBackFromRegistration();
@@ -212,21 +298,23 @@ export function OnboardingTour({
       if (isRegistration) {
         document.body.style.overflow = prevOverflow;
       }
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (settleRaf) window.cancelAnimationFrame(settleRaf);
       window.clearTimeout(t0);
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.removeEventListener('resize', measureTarget);
-      window.removeEventListener('scroll', measureTarget, true);
+      window.removeEventListener('resize', scheduleMeasure);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [
     open,
     isRegistration,
+    regPhase,
     step,
     stepIndex,
     activeTab,
     measureTarget,
     onFinish,
+    goToRegistrationStep,
     skipToRegistration,
     handleBackFromRegistration,
   ]);
@@ -261,8 +349,118 @@ export function OnboardingTour({
 
   if (!open) return null;
 
-  // Step 10 — Official PDI-P Broadsheet Registration Poster Modal (no SaaS checkmark box / blur)
+  // Step 10 — Official PDI-P Registration Poster Modal (2-phase: Form -> Mandatory Profile Photo Agreement)
   if (isRegistration) {
+    if (regPhase === 'avatar') {
+      return (
+        <div
+          id="onboardingTourRoot"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kesepakatan Foto Profil In-Game Berlogo PDI-P"
+          className="fixed inset-0 z-[80]"
+        >
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[80] bg-black/72"
+          />
+          <div
+            id="onboardingTourCard"
+            ref={cardRef}
+            className="fixed z-[85] left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-md border border-hairline-strong border-t-4 border-t-brand bg-surface p-6"
+          >
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-hairline">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={GUIDE_IMAGES.pdipLogo.src}
+                  alt="Logo Partai Demokrasi Indonesia-Pusat (PDI-P)"
+                  className="h-10 w-10 shrink-0 object-contain"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-accent">
+                    Langkah Terakhir · Identitas Kader
+                  </p>
+                  <p className="text-xs text-ink-muted truncate">
+                    Sesuai kesepakatan bersama PDI-P
+                  </p>
+                </div>
+              </div>
+              <button
+                id="tourCloseBtn"
+                type="button"
+                onClick={onFinish}
+                aria-label="Tutup panduan foto profil"
+                className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink transition-colors"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <h2 className="mt-4 font-serif text-xl sm:text-[22px] font-semibold text-ink leading-[1.3] text-balance">
+              Ganti Foto Profil In-Game dengan Logo Burung PDI-P
+            </h2>
+            <p className="mt-2 text-sm text-ink-secondary leading-[1.65]">
+              Setelah mengisi pendataan, silakan ganti foto profil in-game Anda sesuai kesepakatan
+              yang berlaku dengan menambahkan{' '}
+              <strong className="font-semibold text-ink">logo burung PDI-P</strong>. Bebas dibuat
+              memakai <strong className="font-semibold text-ink">AI</strong> atau{' '}
+              <strong className="font-semibold text-ink">alat edit foto</strong> apa saja.
+            </p>
+
+            <figure className="mt-4">
+              <div className="overflow-hidden rounded border border-hairline bg-surface-inset">
+                <img
+                  src={GUIDE_IMAGES.pdipProfileExample.src}
+                  alt={GUIDE_IMAGES.pdipProfileExample.alt}
+                  className="aspect-square w-full max-w-[260px] mx-auto object-cover"
+                />
+              </div>
+              <figcaption className="mt-1.5 text-center font-serif italic text-xs text-ink-muted">
+                Contoh pemasangan logo burung PDI-P pada foto profil in-game.
+              </figcaption>
+            </figure>
+
+            <p className="mt-3 text-xs text-ink-secondary leading-[1.6] text-center">
+              Unggah hasilnya melalui menu{' '}
+              <strong className="font-semibold text-ink">Profil &gt; Pengaturan</strong> di dalam
+              game Diplomacia.
+            </p>
+
+            <div className="mt-4 space-y-2">
+              <a
+                href="/assets/pdip_logo_transparent.png"
+                download="logo-pdip-transparan.png"
+                className="flex w-full items-center justify-center gap-2 rounded border border-hairline-strong px-4 py-2.5 text-xs font-semibold text-ink hover:border-brand hover:text-brand-ink transition-colors min-h-[40px]"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Unduh Logo PDI-P (PNG Transparan)
+              </a>
+            </div>
+
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-hairline pt-4">
+              <button
+                id="tourBackToFormBtn"
+                type="button"
+                onClick={() => setRegPhase('form')}
+                className="inline-flex items-center gap-1 rounded border border-hairline-strong px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink transition-colors min-h-[36px]"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Kembali ke Form
+              </button>
+              <button
+                id="tourDoneBtn"
+                type="button"
+                onClick={onFinish}
+                className="rounded bg-brand px-4 py-1.5 text-xs font-semibold text-brand-solid-fg hover:bg-brand-hover transition-colors min-h-[36px]"
+              >
+                Siap &amp; Selesai
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         id="onboardingTourRoot"
@@ -272,7 +470,9 @@ export function OnboardingTour({
         className="fixed inset-0 z-[80]"
       >
         <div
+          id="tourBackdrop"
           aria-hidden="true"
+          onClick={() => setRegPhase('avatar')}
           className="fixed inset-0 z-[80] bg-black/72"
         />
         <div
@@ -299,8 +499,8 @@ export function OnboardingTour({
             <button
               id="tourCloseBtn"
               type="button"
-              onClick={onFinish}
-              aria-label="Tutup pendataan member"
+              onClick={() => setRegPhase('avatar')}
+              aria-label="Lanjut ke tutorial ganti foto profil"
               className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink transition-colors"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -333,12 +533,22 @@ export function OnboardingTour({
               href={MEMBER_REGISTRATION_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => handleOpenAvatarGuide(true)}
               className="flex w-full items-center justify-center gap-2 rounded bg-brand px-4 py-2.5 text-sm font-semibold text-brand-solid-fg hover:bg-brand-hover transition-colors min-h-[44px]"
             >
               <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
               Isi Form Pendataan Member
               <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-90" aria-hidden="true" />
             </a>
+
+            <button
+              id="tourAlreadyFilledBtn"
+              type="button"
+              onClick={() => handleOpenAvatarGuide(true)}
+              className="flex w-full items-center justify-center gap-1.5 rounded border border-accent/55 px-3 py-2 text-xs font-semibold text-accent hover:bg-accent-soft transition-colors min-h-[38px]"
+            >
+              Sudah Mengisi Data? Lanjut Ganti Foto Profil →
+            </button>
 
             <button
               type="button"
@@ -387,10 +597,10 @@ export function OnboardingTour({
               <button
                 id="tourDoneBtn"
                 type="button"
-                onClick={onFinish}
+                onClick={() => setRegPhase('avatar')}
                 className="rounded border border-hairline-strong px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-brand transition-colors min-h-[36px]"
               >
-                Selesai
+                Tutup
               </button>
             </div>
           </div>
@@ -403,12 +613,15 @@ export function OnboardingTour({
   const dockAtTopOnMobile = isMobile && step.targets.includes('#mobileBottomNav');
 
   return (
-    <div id="onboardingTourRoot" className="pointer-events-none fixed inset-0 z-[80]">
+    <>
       {targetRect && (
         <div
+          key={`ring-${stepIndex}-${step.id}`}
           id="tourHighlightRing"
           aria-hidden="true"
-          className="pointer-events-none fixed z-[80] rounded border-2 border-accent transition-all duration-200 ease-out"
+          className={`pointer-events-none rounded border-2 border-accent ${
+            targetRect.mode === 'fixed' ? 'fixed z-[80]' : 'absolute z-[35]'
+          }`}
           style={{
             top: targetRect.top,
             left: targetRect.left,
@@ -417,6 +630,8 @@ export function OnboardingTour({
           }}
         />
       )}
+
+      <div id="onboardingTourRoot" className="pointer-events-none fixed inset-0 z-[80]">
 
       <aside
         id="onboardingTourCard"
@@ -530,7 +745,13 @@ export function OnboardingTour({
               <button
                 id="tourNextBtn"
                 type="button"
-                onClick={() => setStepIndex((i) => Math.min(TOUR_STEPS.length - 1, i + 1))}
+                onClick={() => {
+                  if (stepIndex + 1 === REGISTRATION_STEP_INDEX) {
+                    goToRegistrationStep();
+                  } else {
+                    setStepIndex((i) => Math.min(TOUR_STEPS.length - 1, i + 1));
+                  }
+                }}
                 className="inline-flex items-center gap-1 rounded bg-brand px-3.5 py-1.5 text-xs font-semibold text-brand-solid-fg hover:bg-brand-hover transition-colors min-h-[34px]"
               >
                 Lanjut
@@ -541,5 +762,6 @@ export function OnboardingTour({
         </div>
       </aside>
     </div>
+    </>
   );
 }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronRight,
   Coins,
   Flag,
@@ -24,9 +26,12 @@ import {
   getNextResetCountdown,
   hasSeenTour,
   loadSavedChecklist,
+  markRegistrationClicked,
   markTourSeen,
   saveChecklist,
+  type SwipeDirection,
 } from './utils/guideLogic';
+import { useChapterSwipe } from './hooks/useChapterSwipe';
 import { DayOneTab } from './components/DayOneTab';
 import { EconomyTab } from './components/EconomyTab';
 import { VisaTab } from './components/VisaTab';
@@ -127,9 +132,11 @@ export default function App() {
   const [introFromGesture, setIntroFromGesture] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTour, setShowTour] = useState(false);
+  const [tourMode, setTourMode] = useState<'tour' | 'avatar'>('tour');
   const tourSeenRef = useRef(hasSeenTour());
   const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
   const [activeTab, setActiveTab] = useState<TabId>('hari-pertama');
+  const [navDirection, setNavDirection] = useState<SwipeDirection | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadSavedChecklist());
   const [copyFeedback, setCopyFeedback] = useState<'idle' | 'copied' | 'error'>('idle');
   const [lightboxAsset, setLightboxAsset] = useState<GuideImageAsset | null>(null);
@@ -153,13 +160,23 @@ export default function App() {
     tourSeenRef.current = true;
     markTourSeen();
     setShowTour(false);
+    setTourMode('tour');
   }, []);
 
   const handleReplayTour = useCallback(() => {
     setMenuOpen(false);
     setShowLoading(false);
+    setTourMode('tour');
     setActiveTab('hari-pertama');
     window.scrollTo({ top: 0, behavior: 'auto' });
+    setShowTour(true);
+  }, []);
+
+  const handleRegistrationFromDrawer = useCallback(() => {
+    markRegistrationClicked();
+    setMenuOpen(false);
+    setShowLoading(false);
+    setTourMode('avatar');
     setShowTour(true);
   }, []);
 
@@ -196,14 +213,33 @@ export default function App() {
   }, [copyFeedback]);
 
   const navigateTabInstant = useCallback((tab: TabId) => {
+    setNavDirection(null);
     setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
-  const navigateTab = (tab: TabId) => {
+  const navigateTab = useCallback((tab: TabId) => {
+    setNavDirection(null);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
+
+  const handleSwipeNavigate = useCallback((tab: TabId, direction: SwipeDirection) => {
+    setNavDirection(direction);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const swipeDisabled =
+    showLoading || showTour || menuOpen || lightboxAsset !== null;
+  const { preview: swipePreview, swipeHandlers } = useChapterSwipe({
+    activeTab,
+    disabled: swipeDisabled,
+    onSwipeNavigate: handleSwipeNavigate,
+  });
+  const swipeTargetMeta = swipePreview
+    ? TABS.find((t) => t.id === swipePreview.targetTab) ?? null
+    : null;
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -213,10 +249,6 @@ export default function App() {
     setCompletedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
-
-  const handleResetChecklist = () => {
-    setCompletedIds([]);
   };
 
   const handleCopySummary = async () => {
@@ -243,7 +275,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col overflow-x-clip">
       {showLoading && (
         <LoadingScreen
           onDone={handleLoadingDone}
@@ -436,18 +468,38 @@ export default function App() {
         </aside>
 
         {/* Main Column */}
-        <main className="min-w-0 space-y-6">
+        <main
+          id="chapterMainArea"
+          className="min-w-0 space-y-6"
+          style={{ touchAction: 'pan-y' }}
+          {...swipeHandlers}
+        >
           {/* Tab Panels */}
           <section
+            key={activeTab}
             id={`tab-${activeTab}`}
             role="tabpanel"
             aria-label={TABS.find((t) => t.id === activeTab)?.label}
+            style={
+              swipePreview
+                ? {
+                    transform: `translateX(${swipePreview.offsetX}px)`,
+                    willChange: 'transform',
+                  }
+                : undefined
+            }
+            className={
+              navDirection === 'next'
+                ? 'panel-enter-next'
+                : navDirection === 'prev'
+                  ? 'panel-enter-prev'
+                  : undefined
+            }
           >
             {activeTab === 'hari-pertama' && (
               <DayOneTab
                 completedIds={completedIds}
                 onToggleStep={handleToggleStep}
-                onResetChecklist={handleResetChecklist}
                 onCopySummary={handleCopySummary}
                 copyFeedback={copyFeedback}
                 onZoomImage={setLightboxAsset}
@@ -565,14 +617,42 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onReplayTour={handleReplayTour}
         onReplayIntro={handleReplayIntro}
+        onRegistrationClick={handleRegistrationFromDrawer}
       />
 
       <OnboardingTour
         open={showTour && !showLoading}
+        initialMode={tourMode}
         activeTab={activeTab}
         onNavigateTab={navigateTabInstant}
         onFinish={handleFinishTour}
       />
+
+      {/* Minimal live swipe target indicator (visible only after passing horizontal dead-zone) */}
+      {swipePreview && swipeTargetMeta && (
+        <div
+          id="chapterSwipeIndicator"
+          aria-hidden="true"
+          className="pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded border border-hairline-strong bg-surface/95 px-3.5 py-2 shadow-lg backdrop-blur-sm"
+        >
+          <div className="flex items-center gap-2 text-xs font-medium text-ink whitespace-nowrap">
+            {swipePreview.direction === 'prev' && (
+              <ArrowLeft className="h-3.5 w-3.5 text-brand-ink" />
+            )}
+            <span className="font-mono text-brand-ink">{swipeTargetMeta.index}</span>
+            <span>{swipeTargetMeta.label}</span>
+            {swipePreview.direction === 'next' && (
+              <ArrowRight className="h-3.5 w-3.5 text-brand-ink" />
+            )}
+          </div>
+          <div className="mt-1.5 h-[2px] w-full bg-hairline overflow-hidden rounded-full">
+            <div
+              className="h-full bg-brand origin-left transition-none"
+              style={{ transform: `scaleX(${swipePreview.progress})` }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -87,9 +87,9 @@ export const GUIDE_IMAGES: Record<string, GuideImageAsset> = {
     creditNote: 'Tangkapan layar asli dalam game Diplomacia',
   },
   pdipPoster: {
-    src: '/assets/aistudio/Poster__1__e4020b9a.png',
-    alt: 'Poster Ayo Gabung PDI-P: Duduk sama rata, makan sama rasa — Kebersamaan adalah kunci, beserta profil Partai Demokrasi Indonesia – Pusat dan daftar program/divisi',
-    caption: 'Poster resmi PDI-P (Jalur State Leader kini mencakup Shanghai, Mindanao & Ulan Batur).',
+    src: '/assets/pdip_poster_updated.png',
+    alt: 'Poster Ayo Gabung PDI-P: Duduk sama rata, makan sama rasa — Kebersamaan adalah kunci, beserta profil Partai Demokrasi Indonesia – Pusat dan daftar program/divisi termasuk Jalur State Leader (Shanghai, Mindanao & Ulan Batur)',
+    caption: 'Poster resmi PDI-P — Jalur State Leader mencakup Shanghai, Mindanao & Ulan Batur.',
     creditNote: 'Poster resmi Partai Demokrasi Indonesia – Pusat (PDI-P)',
   },
   pdipLogo: {
@@ -97,5 +97,11 @@ export const GUIDE_IMAGES: Record<string, GuideImageAsset> = {
     alt: 'Logo resmi Partai Demokrasi Indonesia-Pusat (PDI-P)',
     caption: 'Lambang resmi Partai Demokrasi Indonesia-Pusat (PDI-P).',
     creditNote: 'Identitas resmi PDI-P (PNG transparan)',
+  },
+  pdipProfileExample: {
+    src: '/assets/aistudio/acc3e7be-0f08-4f0e-9329-b5b18c8be949_681fc8e8.jpeg',
+    alt: 'Contoh foto profil in-game anggota PDI-P (Biru Wibisana) dengan logo burung dan matahari PDI-P di samping karakter',
+    caption: 'Contoh pemasangan logo burung PDI-P pada foto profil in-game.',
+    creditNote: 'Referensi resmi foto profil anggota PDI-P',
   },
 };

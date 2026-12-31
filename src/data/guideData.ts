@@ -200,16 +200,16 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'dayone',
     badge: 'Langkah 3 / 10',
-    title: 'Bab 01 — Checklist & Poster PDI-P',
+    title: 'Bab 01 — Checklist & Peta Fitur',
     description:
       'Panduan Hari Pertama membantu menyelesaikan persiapan awal tanpa ada langkah yang terlewat.',
     tab: 'hari-pertama',
     targets: ['#dayOneHeroActions'],
     items: [
-      { label: 'Checklist 6 Langkah', detail: 'Centang tersimpan otomatis di perangkat ini lengkap dengan catatan lapangan.' },
+      { label: 'Checklist 6 Langkah', detail: 'Centang tersimpan otomatis — klik kembali jika ingin membatalkan tanda selesai.' },
       { label: 'Salin Ringkasan WA', detail: 'Salin progres dan 4 tautan state PDI-P dalam satu klik untuk grup.' },
-      { label: 'Reset Checklist', detail: 'Hapus seluruh centang jika ingin mengulang dari awal.' },
-      { label: 'Perbesar Gambar', detail: 'Klik poster atau tangkapan layar mana pun untuk melihat ukuran penuh.' },
+      { label: 'Catatan Lapangan', detail: 'Buka rincian tiap langkah untuk petunjuk pelaksanaan yang lebih jelas.' },
+      { label: 'Peta 6 Bab', detail: 'Ringkasan seluruh isi bab dan alat hitung yang tersedia di website.' },
     ],
     kind: 'info',
   },
@@ -232,16 +232,16 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'visa',
     badge: 'Langkah 5 / 10',
-    title: 'Bab 03 — 4 State PDI-P & Visa',
+    title: 'Bab 03 — 4 State, Visa & Poster PDI-P',
     description:
-      'Direktori wilayah resmi partai dan urutan aman mengajukan visa ke negara tujuan.',
+      'Direktori wilayah resmi partai, urutan aman mengajukan visa, serta poster dan profil divisi PDI-P.',
     tab: 'visa',
     targets: ['#pdipStatesSection'],
     items: [
       { label: '4 State Resmi PDI-P', detail: 'Karachi, Mindanao, Shanghai, dan Ulan Batur dengan tombol Salin URL.' },
       { label: 'Snapshot Karachi', detail: 'Data provinsi basis utama, termasuk Kesehatan 8/10 dan jumlah pabrik.' },
       { label: 'Filter Fungsi Wilayah', detail: 'Saring daftar menjadi Basis Ekonomi, Wilayah Awal, atau Front Aktif.' },
-      { label: 'Urutan Pindah Lokasi', detail: 'Empat langkah mengajukan visa ke Negara sebelum terbang.' },
+      { label: 'Poster & Profil PDI-P', detail: 'Program, divisi, dan poster resmi PDI-P tersedia di bagian bawah bab ini.' },
     ],
     kind: 'info',
   },
@@ -329,8 +329,8 @@ export interface ChapterFeatureSummary {
 export const CHAPTER_FEATURE_MAP: Record<TabId, ChapterFeatureSummary> = {
   'hari-pertama': {
     tabId: 'hari-pertama',
-    description: 'Orientasi awal, modal pembuka, dan profil resmi partai.',
-    tools: ['Checklist 6 langkah otomatis', 'Salin Ringkasan WA', 'Reset dengan konfirmasi', 'Poster & divisi PDI-P'],
+    description: 'Orientasi awal, modal pembuka, dan ringkasan langkah wajib.',
+    tools: ['Checklist 6 langkah otomatis', 'Salin Ringkasan WA', 'Catatan lapangan per langkah', 'Peta 6 bab & fitur website'],
   },
   ekonomi: {
     tabId: 'ekonomi',
@@ -339,8 +339,8 @@ export const CHAPTER_FEATURE_MAP: Record<TabId, ChapterFeatureSummary> = {
   },
   visa: {
     tabId: 'visa',
-    description: 'Daftar state resmi PDI-P dan cara mengajukan visa negara.',
-    tools: ['Tautan & Salin URL 4 state', 'Snapshot Karachi (8/10)', 'Filter fungsi wilayah', 'Urutan aman pindah'],
+    description: 'State resmi PDI-P, cara mengajukan visa, dan profil partai.',
+    tools: ['Tautan & Salin URL 4 state', 'Snapshot Karachi (8/10)', 'Filter & urutan aman visa', 'Poster & divisi resmi PDI-P'],
   },
   perang: {
     tabId: 'perang',

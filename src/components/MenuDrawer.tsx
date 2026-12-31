@@ -22,6 +22,7 @@ interface MenuDrawerProps {
   onToggleTheme: () => void;
   onReplayTour: () => void;
   onReplayIntro: () => void;
+  onRegistrationClick: () => void;
 }
 
 /**
@@ -35,6 +36,7 @@ export function MenuDrawer({
   onToggleTheme,
   onReplayTour,
   onReplayIntro,
+  onRegistrationClick,
 }: MenuDrawerProps) {
   useEffect(() => {
     if (!open) return;
@@ -106,9 +108,11 @@ export function MenuDrawer({
               Isi formulir resmi supaya terdata sebagai kader PDI-P dan mudah dibantu pengurus.
             </p>
             <a
+              id="drawerFormLink"
               href={MEMBER_REGISTRATION_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={onRegistrationClick}
               className="flex w-full items-center justify-between gap-2 rounded bg-brand px-3.5 py-2.5 text-xs font-semibold text-brand-solid-fg hover:bg-brand-hover transition-colors min-h-[42px]"
             >
               <span className="inline-flex items-center gap-2">
@@ -117,6 +121,17 @@ export function MenuDrawer({
               </span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
             </a>
+            <p className="text-[11px] text-ink-muted leading-relaxed">
+              Setelah mengisi data, ganti foto profil in-game dengan{' '}
+              <a
+                href="/assets/pdip_logo_transparent.png"
+                download="logo-pdip-transparan.png"
+                className="text-accent font-medium hover:underline"
+              >
+                logo burung PDI-P ↓
+              </a>
+              .
+            </p>
           </section>
 
           <section className="border-t border-hairline pt-5">
