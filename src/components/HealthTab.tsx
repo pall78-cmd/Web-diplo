@@ -64,10 +64,10 @@ export function HealthTab({ onZoomImage, onNavigateTab }: HealthTabProps) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setActiveTierId(tier.id)}
-                  className={`w-full text-left py-3.5 px-2 transition-colors flex items-center justify-between gap-3 ${
+                  className={`p5-tap w-full text-left py-3.5 px-3 border-l-4 transition-all flex items-center justify-between gap-3 ${
                     selected
-                      ? 'bg-brand-soft text-ink'
-                      : 'text-ink-secondary hover:bg-surface-elevated/50'
+                      ? 'border-l-[var(--p5-global-cyan)] bg-brand-soft text-ink shadow-[inset_0_0_0_1px_var(--brand)]'
+                      : 'border-l-transparent text-ink-secondary hover:bg-surface-elevated/60 hover:border-l-brand'
                   }`}
                 >
                   <div>
@@ -156,10 +156,10 @@ export function HealthTab({ onZoomImage, onNavigateTab }: HealthTabProps) {
                     >
                       {tier.rangeLabel}
                     </span>
-                    <div className="h-2 rounded-full bg-surface-elevated overflow-hidden">
+                    <div className="h-2.5 rounded-none border border-hairline-strong bg-surface-elevated overflow-hidden">
                       <div
                         className={`h-full transition-transform duration-300 origin-left ${
-                          isCurrent ? 'bg-brand' : 'bg-positive/55'
+                          isCurrent ? 'bg-brand' : 'bg-positive/65'
                         }`}
                         style={{ transform: `scaleX(${widthPct / 100})` }}
                       />

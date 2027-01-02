@@ -29,7 +29,7 @@ export function ZoomableFigure({
         type="button"
         onClick={() => onZoom(asset)}
         aria-label={`Perbesar gambar: ${asset.caption}`}
-        className={`group relative block w-full overflow-hidden rounded border border-hairline bg-surface-inset img-zoom text-left ${aspectClass}`}
+        className={`p5-tap group relative block w-full overflow-hidden border-2 border-hairline-strong bg-surface-inset shadow-[5px_5px_0_var(--p5-global-shadow)] hover:shadow-[6px_6px_0_var(--p5-global-cyan)] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all img-zoom text-left ${aspectClass}`}
       >
         {!failed ? (
           <img
@@ -39,7 +39,7 @@ export function ZoomableFigure({
             loading={loading}
             decoding="async"
             onError={() => setFailed(true)}
-            className={`h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+            className={`h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.04] ${
               fit === 'contain' ? 'object-contain' : 'object-cover'
             }`}
           />
@@ -50,15 +50,17 @@ export function ZoomableFigure({
           </div>
         )}
         <span
-          className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-[#161212]/88 px-2.5 py-1 text-[11px] font-medium text-[#f3ede5] border border-white/15 opacity-90 transition-opacity duration-150 group-hover:opacity-100"
+          className="pointer-events-none absolute bottom-3 right-3 p5-skew inline-flex items-center gap-1.5 border-2 border-white bg-[#070707] px-2.5 py-1 p5-display text-[11px] font-extrabold uppercase tracking-wider text-white shadow-[3px_3px_0_#e60c1f] transition-all group-hover:bg-[#e60c1f] group-hover:shadow-[4px_4px_0_#15eefc]"
           aria-hidden="true"
         >
-          <Maximize2 className="h-3 w-3" />
-          Perbesar
+          <span className="p5-unskew inline-flex items-center gap-1">
+            <Maximize2 className="h-3 w-3 text-[#15eefc] group-hover:text-white" />
+            Perbesar
+          </span>
         </span>
       </button>
       {showCaption && (
-        <figcaption className="mt-2 px-0.5 text-xs font-serif italic text-ink-muted leading-relaxed">
+        <figcaption className="mt-2.5 px-0.5 text-xs italic text-ink-muted leading-relaxed">
           {asset.caption}
         </figcaption>
       )}

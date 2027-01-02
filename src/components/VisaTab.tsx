@@ -151,10 +151,10 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
                   href={state.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1.5 rounded px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[38px] ${
+                  className={`inline-flex items-center gap-1.5 rounded-none border-2 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.04em] transition-all whitespace-nowrap min-h-[38px] ${
                     state.isPrimaryBase
-                      ? 'bg-brand text-brand-solid-fg hover:bg-brand-hover'
-                      : 'border border-hairline-strong text-ink hover:border-brand hover:text-brand-ink'
+                      ? 'border-hairline-strong bg-brand text-brand-solid-fg shadow-[3px_3px_0_var(--p5-global-shadow)] hover:bg-brand-hover hover:shadow-[4px_4px_0_var(--p5-global-cyan)]'
+                      : 'border-hairline-strong text-ink hover:bg-ink hover:text-canvas hover:shadow-[3px_3px_0_var(--p5-global-cyan)]'
                   }`}
                 >
                   Buka Wilayah
@@ -230,7 +230,7 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
           </h2>
 
           <div
-            className="flex items-center gap-1 border border-hairline rounded p-1 overflow-x-auto no-scrollbar self-start sm:self-auto max-w-full"
+            className="flex items-center gap-1 border-2 border-hairline-strong rounded-none bg-surface-elevated p-1 overflow-x-auto no-scrollbar self-start sm:self-auto max-w-full"
             role="group"
             aria-label="Filter peran wilayah"
           >
@@ -242,9 +242,9 @@ export function VisaTab({ onZoomImage, onNavigateTab }: VisaTabProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setRoleFilter(opt.value)}
-                  className={`min-h-[36px] sm:min-h-0 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[36px] sm:min-h-0 rounded-none px-3 py-1.5 text-xs font-bold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'bg-brand text-brand-solid-fg'
+                      ? 'bg-brand text-brand-solid-fg shadow-[2px_2px_0_var(--p5-global-cyan)]'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >

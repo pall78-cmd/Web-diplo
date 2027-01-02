@@ -9,7 +9,7 @@ import {
 export const CHECKLIST_STORAGE_KEY = 'diplomacia_id_day1_checklist_v1';
 export const PILLS_PER_DIAMOND = 5;
 export const PILL_COOLDOWN_MINUTES = 10;
-export const RESET_HOUR_WIB = 7;
+export const RESET_HOUR_WIB = 4;
 
 export interface ResetCountdown {
   hours: string;
@@ -20,7 +20,7 @@ export interface ResetCountdown {
 }
 
 /**
- * Computes time remaining until the next 07:00 WIB (UTC+7),
+ * Computes time remaining until the next 04:00 WIB (UTC+7 / 00:00 TRT),
  * independent of the viewer's device timezone.
  */
 export function getNextResetCountdown(nowMs: number = Date.now()): ResetCountdown {
@@ -178,7 +178,7 @@ export function formatWhatsAppSummary(completedIds: string[]): string {
   return [
     '*Ringkasan Hari Pertama — Diplomacia Indonesia (PDIP)*',
     `Progres: ${doneCount}/${total} selesai`,
-    'Basis: Karachi (Fix Wage · 20 Berlian + Uang/shift) · Reset: 07:00 WIB · 1 Berlian = 5 Pil',
+    'Basis: Karachi (Fix Wage · 20 Berlian + Uang/shift) · Reset: 04:00 WIB · 1 Berlian = 5 Pil',
     '',
     ...lines,
     '',

@@ -31,19 +31,23 @@ export function ImageLightbox({ asset, onClose }: ImageLightboxProps) {
           onClose();
         }
       }}
-      className="m-auto w-[min(94vw,1080px)] max-h-[90vh] rounded-lg border border-hairline bg-surface p-0 text-ink shadow-2xl"
+      className="m-auto w-[min(94vw,1080px)] max-h-[90vh] rounded-none border-[3px] border-hairline-strong bg-surface p-0 text-ink shadow-[10px_10px_0_var(--brand)]"
     >
       {asset && (
         <div className="flex flex-col">
-          <div className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3">
-            <p className="text-xs font-serif italic text-ink-secondary truncate">{asset.caption}</p>
+          <div className="flex items-center justify-between gap-4 border-b-2 border-brand bg-ink px-5 py-3 text-canvas">
+            <p className="p5-display text-sm font-bold italic uppercase tracking-wide truncate">
+              {asset.caption}
+            </p>
             <button
               type="button"
               onClick={onClose}
               aria-label="Tutup pratinjau gambar"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hairline text-ink-secondary hover:border-brand hover:text-brand-ink transition-colors"
+              className="p5-icon-btn inline-flex h-8 w-8 shrink-0 items-center justify-center"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <span className="p5-unskew flex items-center justify-center">
+                <X className="h-4 w-4 stroke-[2.8]" aria-hidden="true" />
+              </span>
             </button>
           </div>
           <div className="bg-surface-inset flex items-center justify-center overflow-auto p-3 sm:p-4">
@@ -51,10 +55,10 @@ export function ImageLightbox({ asset, onClose }: ImageLightboxProps) {
               src={asset.src}
               alt={asset.alt}
               referrerPolicy="no-referrer"
-              className="max-h-[72vh] w-auto rounded object-contain"
+              className="max-h-[72vh] w-auto border-2 border-hairline-strong object-contain"
             />
           </div>
-          <div className="border-t border-hairline px-5 py-2.5 text-[11px] text-ink-muted">
+          <div className="border-t-2 border-hairline-strong px-5 py-2.5 text-[11px] font-medium text-ink-muted">
             {asset.creditNote} · Tekan Esc atau klik luar area untuk menutup
           </div>
         </div>

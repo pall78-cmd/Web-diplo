@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import {
   ACADEMY_BUILDING_COST,
   ACADEMY_BUILDING_DURATION_DAYS,
@@ -7,8 +7,6 @@ import {
   ACADEMY_SKILL_GUIDE,
   COMMUNITY_CONTACTS,
   FAQ_ITEMS,
-  PARTY_WHATSAPP_GROUP_URL,
-  WHATSAPP_GROUP_URL,
   type AcademyBuildingType,
 } from '../data/guideData';
 import { GUIDE_IMAGES, type GuideImageAsset } from '../data/guideMedia';
@@ -79,7 +77,7 @@ export function AcademyTab({ onZoomImage }: AcademyTabProps) {
           </div>
 
           <div
-            className="inline-flex items-center gap-1 rounded border border-hairline p-1 self-start"
+            className="inline-flex items-center gap-1 rounded-none border-2 border-hairline-strong bg-surface-elevated p-1 self-start"
             role="group"
             aria-label="Pilih jenis akademi militer"
           >
@@ -87,9 +85,9 @@ export function AcademyTab({ onZoomImage }: AcademyTabProps) {
               type="button"
               aria-pressed={buildingType === 'artileri'}
               onClick={() => handleSwitchBuildingType('artileri')}
-              className={`min-h-[38px] sm:min-h-0 rounded px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[38px] sm:min-h-0 rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.04em] whitespace-nowrap transition-colors ${
                 buildingType === 'artileri'
-                  ? 'bg-brand text-brand-solid-fg'
+                  ? 'bg-brand text-brand-solid-fg shadow-[2px_2px_0_var(--p5-global-cyan)]'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -99,9 +97,9 @@ export function AcademyTab({ onZoomImage }: AcademyTabProps) {
               type="button"
               aria-pressed={buildingType === 'teknik'}
               onClick={() => handleSwitchBuildingType('teknik')}
-              className={`min-h-[38px] sm:min-h-0 rounded px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[38px] sm:min-h-0 rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.04em] whitespace-nowrap transition-colors ${
                 buildingType === 'teknik'
-                  ? 'bg-info-soft text-info'
+                  ? 'bg-info text-canvas shadow-[2px_2px_0_var(--brand)]'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -327,28 +325,8 @@ export function AcademyTab({ onZoomImage }: AcademyTabProps) {
           <p className="text-sm text-ink-secondary leading-[1.65]">
             Order perang: <strong className="font-semibold text-ink">{COMMUNITY_CONTACTS.warOrder}</strong> ·
             Tanya jawab: <strong className="font-semibold text-ink">{COMMUNITY_CONTACTS.questions}</strong> ·{' '}
-            {COMMUNITY_CONTACTS.party}
+            {COMMUNITY_CONTACTS.party}. Tautan Grup WA Partai PDI-P dan Grup WA Komunitas tersedia di menu garis tiga (≡).
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <a
-            href={PARTY_WHATSAPP_GROUP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded border border-brand/55 px-4 py-2.5 text-xs font-semibold text-brand-ink hover:bg-brand-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-          >
-            Grup WA Partai PDI-P
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <a
-            href={WHATSAPP_GROUP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded border border-positive/55 px-4 py-2.5 text-xs font-semibold text-positive-ink hover:bg-positive-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-          >
-            Grup WA Komunitas
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
         </div>
       </section>
     </div>

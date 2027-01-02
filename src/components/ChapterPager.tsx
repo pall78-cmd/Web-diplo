@@ -16,24 +16,26 @@ export function ChapterPager({ activeTab, onNavigateTab }: ChapterPagerProps) {
   return (
     <nav
       aria-label="Navigasi antar bab panduan"
-      className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-hairline-strong pt-6 mt-10"
+      className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t-2 border-hairline-strong pt-6 mt-10 px-1"
     >
       {prev ? (
         <button
           type="button"
           onClick={() => onNavigateTab(prev.id)}
-          className="group py-2 text-left flex items-center gap-3 transition-colors"
+          className="p5-pager-slab group px-4 py-3 text-left flex items-center gap-3"
         >
-          <ArrowLeft
-            className="h-4 w-4 shrink-0 text-ink-muted group-hover:text-brand-ink transition-transform group-hover:-translate-x-0.5"
-            aria-hidden="true"
-          />
-          <span className="min-w-0">
-            <span className="block text-xs text-ink-muted">
-              Bab {prev.index} sebelumnya
-            </span>
-            <span className="block font-serif text-lg font-semibold text-ink group-hover:text-brand-ink truncate">
-              {prev.label}
+          <span className="p5-unskew flex items-center gap-3 min-w-0">
+            <ArrowLeft
+              className="h-4 w-4 shrink-0 text-brand-ink transition-transform group-hover:-translate-x-1"
+              aria-hidden="true"
+            />
+            <span className="min-w-0">
+              <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                Bab {prev.index} sebelumnya
+              </span>
+              <span className="block p5-display text-lg font-extrabold italic uppercase text-ink truncate leading-tight">
+                {prev.label}
+              </span>
             </span>
           </span>
         </button>
@@ -45,20 +47,22 @@ export function ChapterPager({ activeTab, onNavigateTab }: ChapterPagerProps) {
         <button
           type="button"
           onClick={() => onNavigateTab(next.id)}
-          className="group py-2 text-right flex items-center justify-end gap-3 transition-colors"
+          className="p5-pager-slab group px-4 py-3 text-right flex items-center justify-end gap-3"
         >
-          <span className="min-w-0">
-            <span className="block text-xs text-ink-muted">
-              Bab {next.index} berikutnya
+          <span className="p5-unskew flex items-center justify-end gap-3 min-w-0">
+            <span className="min-w-0">
+              <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                Bab {next.index} berikutnya
+              </span>
+              <span className="block p5-display text-lg font-extrabold italic uppercase text-ink truncate leading-tight">
+                {next.label}
+              </span>
             </span>
-            <span className="block font-serif text-lg font-semibold text-ink group-hover:text-brand-ink truncate">
-              {next.label}
-            </span>
+            <ArrowRight
+              className="h-4 w-4 shrink-0 text-brand-ink transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </span>
-          <ArrowRight
-            className="h-4 w-4 shrink-0 text-ink-muted group-hover:text-brand-ink transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
         </button>
       )}
 

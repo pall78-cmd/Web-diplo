@@ -8,6 +8,8 @@ interface LoadingScreenProps {
   onDone: () => void;
   replayToken?: number;
   fromUserGesture?: boolean;
+  onPhaseChange?: (phase: LoadingPhase) => void;
+  onFadeStart?: () => void;
 }
 
 type LoadingPhase = 'waiting' | 'ready' | 'playing';
@@ -15,7 +17,7 @@ type LoadingPhase = 'waiting' | 'ready' | 'playing';
 // Mastered 1080p MP4: vivid glowing red PDI-P sun preserved inside the solar flare + lifted radiant sun audio (-11.8 LUFS, +faststart)
 const INTRO_VIDEO_SRC = '/assets/loading-state-pdip-intro.mp4';
 const READY_TIMEOUT_MS = 5500;
-const REPLAY_SETTLE_DELAY_MS = 260;
+const REPLAY_SETTLE_DELAY_MS = 80;
 // Extra hold after the 7s video ends so the luminous sun blink lingers before dissolving into the site
 const END_GLOW_HOLD_MS = 950;
 const FADE_OUT_MS = 720;
@@ -105,6 +107,8 @@ export function LoadingScreen({
   onDone,
   replayToken = 0,
   fromUserGesture = false,
+  onPhaseChange,
+  onFadeStart,
 }: LoadingScreenProps) {
   const [phase, setPhase] = useState<LoadingPhase>('waiting');
   const [prefersReduced, setPrefersReduced] = useState(false);
@@ -135,6 +139,11 @@ export function LoadingScreen({
       window.visualViewport?.removeEventListener('resize', syncLayout);
     };
   }, []);
+
+  // Keep parent lifecycle synced so Persona 5 UI animations pause automatically during intro
+  useLayoutEffect(() => {
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
 
   // Move keyboard focus smoothly into the welcome gate without drawing an immediate button outline
   useEffect(() => {
@@ -189,6 +198,7 @@ export function LoadingScreen({
   const triggerFadeAndFinish = (fadeMs = FADE_OUT_MS) => {
     if (doneRef.current || fadeStartedRef.current) return;
     fadeStartedRef.current = true;
+    onFadeStart?.();
     setFadingOut(true);
     const vid = videoRef.current;
     if (vid && !vid.muted && !vid.paused) {
@@ -271,14 +281,24 @@ export function LoadingScreen({
   const handleEnterClick = () => {
     if (phase !== 'ready') return;
 
+    // Immediately freeze all decorative Persona 5 animations before decoding the 1080p intro
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.p5Fx = 'off';
+      document.documentElement.dataset.introPlaying = 'true';
+    }
+    onPhaseChange?.('playing');
+
     if (!prefersReduced) {
       const video = videoRef.current;
       if (video) {
         gestureStartedRef.current = true;
-        try {
-          video.currentTime = 0;
-        } catch {
-          // Ignore if metadata not seekable yet
+        // Skip redundant seek when already at frame 0 — prevents media pipeline stall/delay
+        if (video.currentTime > 0.05) {
+          try {
+            video.currentTime = 0;
+          } catch {
+            // Ignore if metadata not seekable yet
+          }
         }
         video.muted = false;
         try {
@@ -373,10 +393,12 @@ export function LoadingScreen({
     }, FALLBACK_MAX_PLAY_MS);
 
     if (!gestureStartedRef.current) {
-      try {
-        video.currentTime = 0;
-      } catch {
-        // Ignore if metadata not seekable yet
+      if (video.currentTime > 0.05) {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // Ignore if metadata not seekable yet
+        }
       }
       video.muted = false;
       try {
@@ -430,7 +452,10 @@ export function LoadingScreen({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
         >
-          <span className="h-2.5 w-2.5 rounded-full bg-[#e8c16c] shadow-[0_0_20px_rgba(232,193,108,0.8)] animate-[pulse_2.8s_ease-in-out_infinite]" />
+          <span
+            data-intro-keep-motion="true"
+            className="h-2.5 w-2.5 rounded-full bg-[#e8c16c] shadow-[0_0_20px_rgba(232,193,108,0.8)] animate-[pulse_2.8s_ease-in-out_infinite]"
+          />
         </div>
       )}
 
@@ -450,13 +475,14 @@ export function LoadingScreen({
             playsInline
             preload="auto"
             aria-hidden="true"
-            className={`h-full w-full bg-black transition-opacity duration-300 ${
+            className={`h-full w-full bg-black ${
               phase === 'playing' ? 'opacity-100' : 'opacity-0'
             }`}
           />
           {/* Slow radiant breathing pulse centered on the glowing sun once ignited (t >= 3.4s) */}
           {phase === 'playing' && sunPulseActive && (
             <div
+              data-intro-keep-motion="true"
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-[31.8%] h-[36%] w-[26%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,214,120,0.22)_0%,rgba(240,72,54,0.14)_45%,transparent_72%)] mix-blend-screen animate-[pulse_3s_ease-in-out_infinite]"
             />
@@ -490,78 +516,119 @@ export function LoadingScreen({
           ref={welcomeGateRef}
           id="pdipWelcomeGate"
           tabIndex={-1}
-          className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto px-6 py-8 bg-[#0d0a0a] outline-none"
+          className="p5-welcome-stage p5-welcome-scroller outline-none"
         >
-          {/* Subtle warm crimson & aged brass ambient halo */}
+          {/* Decorative background slash kept strictly behind lower-right corner, never crossing the logo */}
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(178,40,51,0.18)_0%,rgba(216,178,94,0.06)_36%,transparent_68%)]"
+            className="pointer-events-none fixed -bottom-16 -right-24 h-36 w-[52vw] -rotate-[14deg] border-t-4 border-[#15eefc]/45 bg-black/55"
           />
 
-          <div className="relative z-10 my-auto w-full max-w-xl flex flex-col items-center panel-enter">
-            {/* Level 1: Brand crest & greeting */}
-            <img
-              src={GUIDE_IMAGES.pdipLogo.src}
-              alt="Logo Partai Demokrasi Indonesia-Pusat (PDI-P)"
-              referrerPolicy="no-referrer"
-              className="h-[72px] w-[72px] sm:h-24 sm:w-24 object-contain drop-shadow-[0_12px_32px_rgba(200,51,62,0.28)]"
-            />
+          <div className="p5-welcome-inner panel-enter">
+            <div className="p5-welcome-grid">
+              {/* Left / Top Showcase: Unclipped PDI-P Emblem + Spinning Persona 5 Starburst */}
+              <div className="flex flex-col items-center text-center">
+                <div className="relative inline-flex items-center justify-center p-6 sm:p-8 lg:p-10">
+                  {/* Subtle rotating comic starburst strictly behind the emblem */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 220 220"
+                    className="p5-starburst-spin pointer-events-none absolute -inset-2 sm:-inset-3 h-[calc(100%+16px)] w-[calc(100%+16px)] sm:h-[calc(100%+24px)] sm:w-[calc(100%+24px)] opacity-95"
+                  >
+                    <polygon
+                      points="110,4 128,48 172,22 158,68 214,68 174,104 210,146 160,144 172,196 126,166 110,214 94,166 48,196 60,144 10,146 46,104 6,68 62,68 48,22 92,48"
+                      fill="#070707"
+                      stroke="#ffffff"
+                      strokeWidth="3.5"
+                    />
+                    <polygon
+                      points="110,26 124,60 156,42 146,78 188,80 158,106 184,138 148,136 156,174 122,152 110,188 98,152 64,174 72,136 36,138 62,106 32,80 74,78 64,42 96,60"
+                      fill="#e60c1f"
+                    />
+                  </svg>
 
-            <div className="mt-4 sm:mt-5 h-px w-14 bg-[#d8b25e]/55" aria-hidden="true" />
+                  <div className="p5-welcome-crest-box flex items-center justify-center">
+                    <img
+                      src={GUIDE_IMAGES.pdipLogo.src}
+                      alt="Logo Partai Demokrasi Indonesia-Pusat (PDI-P)"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-contain select-none"
+                    />
+                  </div>
+                </div>
 
-            <p className="mt-4 text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#e0bd72]">
-              Panduan Resmi Komunitas · Diplomacia Indonesia
-            </p>
+                <div className="mt-4 inline-flex -skew-x-6 border-2 border-white bg-black px-3.5 py-1 shadow-[4px_4px_0_#e60c1f]">
+                  <p className="skew-x-6 font-serif italic text-xs sm:text-sm lg:text-base font-bold tracking-[0.08em] uppercase text-white">
+                    &ldquo;Vox Populi, Vox Dei&rdquo;
+                  </p>
+                </div>
+              </div>
 
-            <h1 className="mt-2.5 font-serif text-[25px] sm:text-[34px] font-semibold leading-[1.22] tracking-[-0.01em] text-[#fff6ea] text-balance">
-              Selamat Datang, New Member Partai Demokrasi Indonesia-Pusat
-            </h1>
+              {/* Right / Main Tactical Column: Heading, Briefing, Dominant CTA, WA Directory */}
+              <div className="flex flex-col items-center lg:items-start text-center lg:text-left min-w-0 w-full max-w-xl">
+                <div className="p5-neon-blink inline-flex -skew-x-12 border-2 border-white bg-[#0a0808] px-3.5 py-1">
+                  <p className="skew-x-12 inline-flex items-center gap-2 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] text-[#15eefc]">
+                    <span className="p5-live-dot" aria-hidden="true" />
+                    <span>Panduan Resmi · Diplomacia Indonesia</span>
+                  </p>
+                </div>
 
-            <p className="mt-3 text-sm sm:text-[15px] leading-[1.6] text-[#d4cbc1] max-w-[46ch]">
-              Terima kasih telah bergabung bersama keluarga besar PDI-P. Ketuk tombol di bawah untuk memutar sambutan pembuka beserta suaranya dan masuk ke panduan lengkap.
-            </p>
+                <h1 className="p5-welcome-title mt-4 font-serif text-[clamp(1.6rem,4vw,3.1rem)] font-extrabold italic uppercase leading-[1.12] tracking-[0.015em] text-white [text-shadow:4px_4px_0_#000000] text-balance">
+                  Selamat Datang, New Member Partai Demokrasi Indonesia-Pusat
+                </h1>
 
-            <p className="mt-2.5 font-serif italic text-sm text-[#e8d2ab]">
-              &ldquo;Vox Populi, Vox Dei&rdquo;
-            </p>
+                <div className="p5-welcome-copy mt-3.5 w-full border-l-4 border-[#15eefc] bg-[#0a0808]/92 px-4 py-2.5 sm:py-3 text-left shadow-[5px_5px_0_rgba(0,0,0,0.88)]">
+                  <p className="text-[13px] sm:text-[15px] leading-[1.55] text-[#f4ede4]">
+                    Terima kasih telah bergabung bersama keluarga besar PDI-P. Ketuk tombol{' '}
+                    <strong className="font-bold text-white">Masuk</strong> untuk memutar sambutan pembuka beserta suaranya dan membuka panduan lengkap.
+                  </p>
+                </div>
 
-            {/* Level 2: Primary dominant CTA */}
-            <button
-              id="pdipEnterBtn"
-              type="button"
-              onClick={handleEnterClick}
-              className="mt-6 sm:mt-7 inline-flex min-h-[48px] w-full max-w-[220px] items-center justify-center gap-2.5 rounded bg-[#c8333e] px-8 py-3 text-sm font-semibold tracking-wide text-[#fff8f5] hover:bg-[#b22833] active:scale-[0.99] transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e0bd72]"
-            >
-              <span>Masuk</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
-
-            {/* Level 3: Quiet subordinate WhatsApp group directory */}
-            <div className="mt-7 sm:mt-8 w-full max-w-[460px] border-t border-[#fff6ea]/12 pt-4 sm:pt-5">
-              <p className="text-xs font-medium text-[#b5a99e]">
-                Gabung Grup WhatsApp Resmi
-              </p>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <a
-                  id="welcomePartyWaLink"
-                  href={PARTY_WHATSAPP_GROUP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded border border-[#c8333e]/45 bg-[#1a1212]/70 px-4 py-2 text-xs font-semibold text-[#f6a5ab] hover:bg-[#c8333e]/16 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0bd72]"
+                {/* Primary Dominant CTA */}
+                <button
+                  id="pdipEnterBtn"
+                  type="button"
+                  onClick={handleEnterClick}
+                  className="p5-enter-cta mt-5 sm:mt-6 px-8 py-3 font-serif text-xl sm:text-2xl font-extrabold italic uppercase tracking-[0.1em] whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#15eefc]"
                 >
-                  <span>Grup WA Partai PDI-P</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
-                </a>
-                <a
-                  id="welcomeCommunityWaLink"
-                  href={WHATSAPP_GROUP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded border border-[#52b788]/40 bg-[#121714]/70 px-4 py-2 text-xs font-semibold text-[#96dcb8] hover:bg-[#52b788]/14 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e0bd72]"
-                >
-                  <span>Grup WA Komunitas</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
-                </a>
+                  <span className="relative z-10 skew-x-10 inline-flex items-center gap-2.5">
+                    <span>Masuk</span>
+                    <ArrowRight className="p5-arrow-pulse h-5 w-5 shrink-0 stroke-[2.6]" aria-hidden="true" />
+                  </span>
+                </button>
+
+                {/* Subordinate WhatsApp Group Directory (ONLY here & MenuDrawer) */}
+                <div className="mt-5 sm:mt-6 w-full max-w-[490px] border-t-2 border-white/25 pt-3.5 sm:pt-4">
+                  <p className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#f2ebe2]/85">
+                    Gabung Grup WhatsApp Resmi
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a
+                      id="welcomePartyWaLink"
+                      href={PARTY_WHATSAPP_GROUP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p5-tap inline-flex min-h-[44px] -skew-x-8 items-center justify-center border-2 border-white bg-[#1a0a0c] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-[#ffb3b9] shadow-[4px_4px_0_#e60c1f] hover:-translate-y-0.5 hover:bg-[#e60c1f] hover:text-white hover:shadow-[5px_5px_0_#15eefc] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15eefc]"
+                    >
+                      <span className="skew-x-8 inline-flex items-center gap-2">
+                        <span>Grup WA Partai PDI-P</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </span>
+                    </a>
+                    <a
+                      id="welcomeCommunityWaLink"
+                      href={WHATSAPP_GROUP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p5-tap inline-flex min-h-[44px] -skew-x-8 items-center justify-center border-2 border-white bg-[#0b1712] px-4 py-2 text-xs font-bold uppercase tracking-[0.06em] text-[#92e6bb] shadow-[4px_4px_0_#2bb673] hover:-translate-y-0.5 hover:bg-[#1f9d63] hover:text-white hover:shadow-[5px_5px_0_#15eefc] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15eefc]"
+                    >
+                      <span className="skew-x-8 inline-flex items-center gap-2">
+                        <span>Grup WA Komunitas</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

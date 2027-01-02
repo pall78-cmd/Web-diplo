@@ -48,7 +48,7 @@ export function EconomyTab({ onZoomImage, onNavigateTab }: EconomyTabProps) {
             Karachi adalah basis state milik PDI-P dengan sistem{' '}
             <strong className="font-semibold text-ink">Fix Wage</strong>, bukan persenan. Mulai dari{' '}
             <strong className="font-semibold text-ink">pabrik berlian</strong> (20 berlian plus uang
-            per shift 100 HP) sebelum kuota harian di-reset pukul 07:00 WIB.
+            per shift 100 HP) sebelum kuota harian di-reset pukul 04:00 WIB.
           </p>
         </div>
         <div className="md:col-span-5">

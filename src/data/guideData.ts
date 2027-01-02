@@ -178,9 +178,9 @@ export const TOUR_STEPS: TourStep[] = [
     targets: ['#utilityStrip'],
     items: [
       { label: 'Modal Awal', detail: 'Ringkasan bekal awal: 250K uang, 1K berlian, dan 10K pil.' },
-      { label: 'Reset Kuota (07:00 WIB)', detail: 'Hitung mundur waktu nyata menuju reset kerja harian.' },
+      { label: 'Reset Kuota (04:00 WIB)', detail: 'Hitung mundur waktu nyata menuju reset kerja harian (00:00 waktu Turki).' },
       { label: 'Kurs Pil & Progres', detail: 'Patokan 1 berlian = 5 pil dan jumlah langkah yang sudah selesai.' },
-      { label: 'Header & Garis Baca', detail: 'Logo DIPLOMACIA kembali ke Bab 1, tautan Grup WA, dan penanda posisi baca.' },
+      { label: 'Header & Garis Baca', detail: 'Logo DIPLOMACIA kembali ke Bab 1, menu garis tiga (≡), dan penanda posisi baca.' },
     ],
     kind: 'info',
   },
@@ -290,7 +290,7 @@ export const TOUR_STEPS: TourStep[] = [
     items: [
       { label: 'Kalkulator Akademi', detail: 'Pilih Artileri atau Teknik untuk menghitung kekurangan bangunan dan biaya.' },
       { label: 'Layar Ambang Bonus', detail: 'Tiga rujukan asli dari dalam game yang dapat diperbesar.' },
-      { label: 'FAQ Buka-Tutup', detail: 'Jawaban ringkas seputar akun, reset 07:00 WIB, visa, dan akademi.' },
+      { label: 'FAQ Buka-Tutup', detail: 'Jawaban ringkas seputar akun, reset 04:00 WIB, visa, dan akademi.' },
       { label: 'Kanal Koordinasi', detail: 'Daftar @Diplomacia Indonesia, @Pertanyaan, dan tautan Grup WA.' },
     ],
     kind: 'info',
@@ -304,7 +304,7 @@ export const TOUR_STEPS: TourStep[] = [
     tab: 'hari-pertama',
     targets: ['#mainMenuBtn'],
     items: [
-      { label: 'Form Pendataan', detail: 'Tautan cepat menuju Google Form pendataan member baru PDI-P.' },
+      { label: 'Form Pendataan & Grup WA', detail: 'Tautan Google Form pendataan, Grup WA Partai PDI-P, dan Grup WA Komunitas.' },
       { label: 'Tema Gading / Arang', detail: 'Ganti tampilan antara mode terang dan mode gelap.' },
       { label: 'Ulangi Tutorial', detail: 'Putar kembali panduan fitur ini kapan saja diperlukan.' },
       { label: 'Putar Ulang Intro', detail: 'Tonton kembali animasi logo PDI-P beserta audionya.' },
@@ -364,7 +364,7 @@ export const CHAPTER_FEATURE_MAP: Record<TabId, ChapterFeatureSummary> = {
 
 export const SITE_WIDE_FEATURES: TourFeatureItem[] = [
   {
-    label: 'Bilah Info & Reset 07:00 WIB',
+    label: 'Bilah Info & Reset 04:00 WIB',
     detail: 'Menampilkan modal awal, hitung mundur reset harian, kurs pil, dan progres checklist.',
   },
   {
@@ -377,15 +377,15 @@ export const SITE_WIDE_FEATURES: TourFeatureItem[] = [
   },
   {
     label: 'Menu Garis Tiga (≡)',
-    detail: 'Menyimpan Form Pendataan, pilihan Tema Gading/Arang, ulangi tutorial, dan putar ulang intro.',
+    detail: 'Menyimpan Form Pendataan, kedua tautan Grup WA, pilihan Tema Gading/Arang, ulangi tutorial, dan putar ulang intro.',
   },
   {
     label: 'Garis Baca & Navigasi Bab',
-    detail: 'Penanda posisi gulir di bawah header, tombol pindah bab, dan pintasan kembali ke atas.',
+    detail: 'Penanda posisi gulir di bawah header, tombol pindah bab, geser layar di HP, dan pintasan kembali ke atas.',
   },
   {
-    label: 'Grup WhatsApp & 4 State',
-    detail: 'Tautan cepat menuju grup komunitas serta halaman Karachi, Mindanao, Shanghai, dan Ulan Batur.',
+    label: '4 State Resmi PDI-P',
+    detail: 'Tautan cepat menuju halaman Karachi, Mindanao, Shanghai, dan Ulan Batur.',
   },
 ];
 
@@ -555,7 +555,7 @@ export const DAY_ONE_CHECKLIST: ChecklistStep[] = [
     id: 'visa-kerja-karachi',
     order: '06',
     title: 'Ajukan visa ke negara Karachi & kerja shift pertama',
-    summary: 'Masuk tab Bisnis > Pabrik Wilayah > pabrik berlian sebelum reset pukul 07:00 WIB.',
+    summary: 'Masuk tab Bisnis > Pabrik Wilayah > pabrik berlian sebelum reset pukul 04:00 WIB.',
     detail:
       'Ajukan visa ke Negara, bukan provinsi, lalu terbang ke Karachi atau salah satu state PDI-P lainnya: Mindanao, Shanghai, atau Ulan Batur. Pabrik berlian tanpa syarat memberi 20 berlian plus uang per shift 100 HP. Gunakan 10.000 pil awal Anda agar tidak terbuang.',
     reward: '20 Berlian + Uang / shift',
@@ -581,7 +581,7 @@ export const ECONOMY_PRIORITIES = [
     phase: 'Tahap 2 · Skill Ilmuwan 150',
     title: 'Buka Bahan Baku Lain',
     description:
-      'Pabrik kulit, emas, minyak, dan NTE baru terbuka saat skill Ilmuwan mencapai 150. Kuota bersama wilayah di-reset pukul 07:00 WIB.',
+      'Pabrik kulit, emas, minyak, dan NTE baru terbuka saat skill Ilmuwan mencapai 150. Kuota bersama wilayah di-reset pukul 04:00 WIB.',
   },
   {
     phase: 'Tahap 3 · Hemat Modal',
@@ -623,7 +623,7 @@ export const FIX_WAGE_COMPARISON = [
   },
   {
     aspect: 'Kuota Harian',
-    fixWage: 'Kuota bersama per wilayah dan sumber daya, reset pukul 07:00 WIB.',
+    fixWage: 'Kuota bersama per wilayah dan sumber daya, reset pukul 04:00 WIB.',
     percentWage: 'Sama. Jika kuota habis, pindah pabrik atau wilayah lain.',
   },
   {
@@ -862,7 +862,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'faq-reset',
     question: 'Kapan kuota kerja di-reset & mengapa pabrik berlian balik modal?',
     answer:
-      'Kuota harian di-reset pukul 07:00 WIB. Satu shift pabrik berlian membayar 20 berlian ditambah uang, pas menutup biaya 100 pil sehingga berlian kembali utuh dan uang menjadi untung bersih.',
+      'Kuota harian di-reset pukul 04:00 WIB (00:00 waktu Turki). Satu shift pabrik berlian membayar 20 berlian ditambah uang, pas menutup biaya 100 pil sehingga berlian kembali utuh dan uang menjadi untung bersih.',
     category: 'Ekonomi',
   },
   {

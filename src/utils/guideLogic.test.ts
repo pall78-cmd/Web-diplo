@@ -24,9 +24,9 @@ import {
   TOUR_STEPS,
 } from '../data/guideData';
 
-test('getNextResetCountdown targets 07:00 WIB (00:00 UTC) same day when before 07:00 WIB', () => {
-  // 2026-12-29 05:30:00 WIB === 2026-12-28 22:30:00 UTC
-  const beforeResetMs = Date.UTC(2026, 11, 28, 22, 30, 0);
+test('getNextResetCountdown targets 04:00 WIB (21:00 UTC / 00:00 TRT) same day when before 04:00 WIB', () => {
+  // 2026-12-29 02:30:00 WIB === 2026-12-28 19:30:00 UTC (22:30 TRT)
+  const beforeResetMs = Date.UTC(2026, 11, 28, 19, 30, 0);
   const result = getNextResetCountdown(beforeResetMs);
   assert.equal(result.hours, '01');
   assert.equal(result.minutes, '30');
@@ -34,18 +34,18 @@ test('getNextResetCountdown targets 07:00 WIB (00:00 UTC) same day when before 0
   assert.equal(result.formatted, '01:30:00');
 });
 
-test('getNextResetCountdown rolls over to next day after 07:00 WIB', () => {
-  // 2026-12-29 07:00:00 WIB === 2026-12-29 00:00:00 UTC
-  const exactResetMs = Date.UTC(2026, 11, 29, 0, 0, 0);
+test('getNextResetCountdown rolls over to next day at/after 04:00 WIB', () => {
+  // 2026-12-29 04:00:00 WIB === 2026-12-28 21:00:00 UTC (00:00 TRT)
+  const exactResetMs = Date.UTC(2026, 11, 28, 21, 0, 0);
   const result = getNextResetCountdown(exactResetMs);
   assert.equal(result.hours, '24');
   assert.equal(result.minutes, '00');
   assert.equal(result.seconds, '00');
 
-  // 2026-12-29 10:15:45 WIB === 2026-12-29 03:15:45 UTC
+  // 2026-12-29 10:15:45 WIB === 2026-12-29 03:15:45 UTC (06:15:45 TRT)
   const afterResetMs = Date.UTC(2026, 11, 29, 3, 15, 45);
   const after = getNextResetCountdown(afterResetMs);
-  assert.equal(after.formatted, '20:44:15');
+  assert.equal(after.formatted, '17:44:15');
 });
 
 test('CHAPTER_FEATURE_MAP and SITE_WIDE_FEATURES describe every website chapter and tool clearly', () => {
@@ -109,6 +109,7 @@ test('formatWhatsAppSummary reflects completed count and community details', () 
   assert.ok(text.includes('[x] 02.'));
   assert.ok(text.includes('[ ] 03.'));
   assert.ok(text.includes('Karachi'));
+  assert.ok(text.includes('Reset: 04:00 WIB'));
   assert.ok(text.includes('https://diplomacia.com.tr/world/region/mindanao'));
   assert.ok(text.includes('https://diplomacia.com.tr/world/region/sanghay'));
   assert.ok(text.includes('https://diplomacia.com.tr/world/region/karaci'));

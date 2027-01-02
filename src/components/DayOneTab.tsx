@@ -1,8 +1,7 @@
-import { Check, ChevronRight, Copy, ExternalLink } from 'lucide-react';
+import { Check, ChevronRight, Copy } from 'lucide-react';
 import {
   CHAPTER_FEATURE_MAP,
   DAY_ONE_CHECKLIST,
-  PARTY_WHATSAPP_GROUP_URL,
   SITE_WIDE_FEATURES,
   STARTER_RESOURCES,
   TABS,
@@ -53,35 +52,26 @@ export function DayOneTab({
             </p>
           </div>
 
-          <div id="dayOneHeroActions" className="flex flex-wrap items-center gap-3 pt-1">
+          <div id="dayOneHeroActions" className="w-fit flex flex-wrap items-center gap-3 pt-1 px-1">
             <button
               type="button"
               onClick={onCopySummary}
-              className="inline-flex items-center gap-2 rounded bg-brand px-4 py-2.5 text-xs font-semibold text-brand-solid-fg hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+              className="p5-cta-btn inline-flex items-center bg-brand px-5 py-2.5 text-xs font-bold uppercase tracking-[0.06em] text-brand-solid-fg hover:bg-brand-hover whitespace-nowrap shrink-0 min-h-[42px]"
             >
-              {copyFeedback === 'copied' ? (
-                <>
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  Ringkasan Disalin
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  Salin Ringkasan WA
-                </>
-              )}
+              <span className="inline-flex items-center gap-2">
+                {copyFeedback === 'copied' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    Ringkasan Disalin
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Salin Ringkasan WA
+                  </>
+                )}
+              </span>
             </button>
-
-            <a
-              id="dayOnePartyWaLink"
-              href={PARTY_WHATSAPP_GROUP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded border border-brand/55 px-4 py-2.5 text-xs font-semibold text-brand-ink hover:bg-brand-soft transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              Grup WA Partai PDI-P
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
 
             {copyFeedback === 'error' && (
               <span className="text-xs text-brand-ink" role="status">
@@ -132,7 +122,7 @@ export function DayOneTab({
             <p className="font-mono text-sm font-semibold text-ink tabular-nums">
               {completedIds.length} / {DAY_ONE_CHECKLIST.length} ({progressPercent}%)
             </p>
-            <div className="mt-1.5 h-1.5 w-44 max-w-full rounded-full bg-surface-elevated overflow-hidden">
+            <div className="mt-1.5 h-2.5 w-44 max-w-full rounded-none border border-hairline-strong bg-surface-elevated overflow-hidden">
               <div
                 className="h-full bg-brand transition-transform duration-300 origin-left"
                 style={{ transform: `scaleX(${progressPercent / 100})` }}
@@ -153,10 +143,10 @@ export function DayOneTab({
                     aria-checked={done}
                     aria-label={`${done ? 'Batalkan selesai' : 'Tandai selesai'}: ${step.title}`}
                     onClick={() => onToggleStep(step.id)}
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded border transition-colors ${
+                    className={`p5-tap mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-none border-2 transition-colors ${
                       done
-                        ? 'border-brand bg-brand text-brand-solid-fg'
-                        : 'border-hairline-strong bg-transparent text-transparent hover:border-brand'
+                        ? 'p5-check-pop border-hairline-strong bg-brand text-brand-solid-fg shadow-[2px_2px_0_var(--p5-global-cyan)]'
+                        : 'border-hairline-strong bg-transparent text-transparent hover:border-brand hover:shadow-[2px_2px_0_var(--p5-global-shadow)]'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
@@ -224,7 +214,7 @@ export function DayOneTab({
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {TABS.map((tab) => {
             const isFirst = tab.id === 'hari-pertama';
             const info = CHAPTER_FEATURE_MAP[tab.id];
@@ -241,33 +231,33 @@ export function DayOneTab({
                     onNavigateTab(tab.id);
                   }
                 }}
-                className="group border-b border-hairline pb-5 text-left flex flex-col justify-between gap-3 transition-colors"
+                className="p5-feature-card group p-4 text-left flex flex-col justify-between gap-3"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-brand-ink tabular-nums">
-                      Bab {tab.index}
+                    <span className="inline-block -skew-x-10 bg-ink px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-canvas tabular-nums shadow-[2px_2px_0_var(--brand)]">
+                      <span className="inline-block skew-x-10">Bab {tab.index}</span>
                     </span>
                     {isFirst ? (
-                      <span className="font-mono text-xs text-accent tabular-nums">
+                      <span className="font-mono text-xs font-bold text-accent tabular-nums">
                         {completedIds.length}/{DAY_ONE_CHECKLIST.length}
                       </span>
                     ) : (
                       <ChevronRight
-                        className="h-4 w-4 text-ink-muted group-hover:text-brand-ink group-hover:translate-x-0.5 transition-transform"
+                        className="h-4 w-4 text-brand transition-transform group-hover:translate-x-1 group-hover:text-accent"
                         aria-hidden="true"
                       />
                     )}
                   </div>
-                  <h3 className="mt-1 font-sans text-[15px] font-semibold leading-snug text-ink group-hover:text-brand-ink transition-colors">
+                  <h3 className="mt-2.5 p5-display text-xl font-extrabold italic uppercase leading-tight text-ink group-hover:text-brand-ink transition-colors">
                     {tab.label}
                   </h3>
-                  <p className="mt-1 text-sm text-ink-secondary leading-[1.6]">
+                  <p className="mt-1 text-xs sm:text-sm text-ink-secondary leading-[1.55]">
                     {info.description}
                   </p>
                 </div>
 
-                <ul className="space-y-1 text-xs text-ink-muted list-disc list-inside marker:text-hairline-strong">
+                <ul className="space-y-1 text-xs text-ink-muted list-disc list-inside marker:text-brand">
                   {info.tools.map((tool) => (
                     <li key={tool} className="leading-snug">
                       {tool}
